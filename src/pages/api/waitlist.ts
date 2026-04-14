@@ -23,7 +23,7 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   try {
-    const position = addToWaitlist({
+    const position = await addToWaitlist({
       name: name.trim(),
       email: email.trim().toLowerCase(),
       company: company.trim(),

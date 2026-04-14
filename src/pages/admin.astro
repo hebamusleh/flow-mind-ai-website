@@ -1,9 +1,7 @@
 ---
 export const prerender = false;
 
-import { getWaitlistCount } from '../lib/waitlist';
-import { readFileSync, existsSync } from 'fs';
-import { join } from 'path';
+import { getWaitlist } from '../lib/waitlist';
 
 const ADMIN_PASSWORD = import.meta.env.ADMIN_PASSWORD ?? 'admin123';
 
@@ -18,7 +16,6 @@ if (submitted) {
   const form = await Astro.request.formData();
   const password = form.get('password') as string;
   if (password === ADMIN_PASSWORD) {
-    // redirect with session cookie-like approach via query param
     return Astro.redirect('/admin?auth=1&pw=' + encodeURIComponent(password));
   } else {
     error = 'Incorrect password.';
@@ -32,14 +29,11 @@ let topTeamSize = '—';
 let latestDate = '—';
 
 if (authed) {
-  const filePath = join(process.cwd(), 'data', 'waitlist.json');
-  if (existsSync(filePath)) {
-    entries = JSON.parse(readFileSync(filePath, 'utf-8'));
-  }
+  entries = await getWaitlist();
   if (entries.length > 0) {
-    latestDate = new Date(entries[entries.length - 1].joinedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    latestDate = new Date(entries[entries.length - 1].joined_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     const counts: { [key: string]: number } = {};
-    entries.forEach((e: any) => { if (e.teamSize) counts[e.teamSize] = (counts[e.teamSize] ?? 0) + 1; });
+    entries.forEach((e: any) => { if (e.team_size) counts[e.team_size] = (counts[e.team_size] ?? 0) + 1; });
     const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
     if (top) topTeamSize = top[0];
   }
@@ -191,15 +185,15 @@ if (authed) {
               </tr>
             </thead>
             <tbody>
-              {[...entries].reverse().map((entry) => (
+              {[...entries].reverse().map((entry, i) => (
                 <tr>
-                  <td><span class="pos-badge">{entry.position}</span></td>
+                  <td><span class="pos-badge">{entries.length - i}</span></td>
                   <td style="font-weight:600">{entry.name}</td>
                   <td style="color:var(--muted)">{entry.email}</td>
                   <td class="td-company" style="color:var(--muted)">{entry.company || '—'}</td>
-                  <td><span class="size-pill">{entry.teamSize || '—'}</span></td>
+                  <td><span class="size-pill">{entry.team_size || '—'}</span></td>
                   <td style="color:var(--muted);font-family:'Fira Code',monospace;font-size:12px">
-                    {new Date(entry.joinedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                    {new Date(entry.joined_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                   </td>
                 </tr>
               ))}
