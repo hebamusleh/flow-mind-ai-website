@@ -1,11 +1,482 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
 ---
 
 <Layout>
-	<Welcome />
+  <style is:global>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #070714;
+      --surface: #0E0E1F;
+      --surface2: #14142A;
+      --border: #1E1E3F;
+      --p1: #FF3CAC;
+      --p2: #784BA0;
+      --p3: #2B86C5;
+      --teal: #05F0A0;
+      --warn: #FFB830;
+      --text: #EEEEFF;
+      --muted: #8888BB;
+      --grad: linear-gradient(135deg, #FF3CAC, #784BA0, #2B86C5);
+      --grad2: linear-gradient(90deg, #FF3CAC, #784BA0, #2B86C5);
+    }
+
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+    .grad-text { background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .grad-btn { background: var(--grad); border: none; color: #fff; padding: 14px 32px; border-radius: 50px; font-size: 15px; font-weight: 600; cursor: pointer; position: relative; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
+    .grad-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #2B86C5, #784BA0, #FF3CAC); opacity: 0; transition: opacity 0.3s; }
+    .grad-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,60,172,0.35); }
+    .grad-btn:hover::after { opacity: 1; }
+    .grad-btn span { position: relative; z-index: 1; }
+    .ghost-btn { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 14px 32px; border-radius: 50px; font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+    .ghost-btn:hover { border-color: var(--p1); color: var(--p1); }
+
+    nav { display: flex; align-items: center; justify-content: space-between; padding: 20px 60px; position: sticky; top: 0; z-index: 100; background: rgba(7,7,20,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .nav-logo { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
+    .spark { font-size: 20px; animation: spin-pulse 3s infinite; display: inline-block; }
+    @keyframes spin-pulse { 0%,100%{transform:rotate(0deg) scale(1);opacity:1} 50%{transform:rotate(180deg) scale(1.2);opacity:0.7} }
+    .nav-links { display: flex; gap: 36px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s; cursor: pointer; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions { display: flex; gap: 12px; align-items: center; }
+    .nav-signin { color: var(--muted); font-size: 14px; cursor: pointer; transition: color 0.2s; }
+    .nav-signin:hover { color: var(--text); }
+
+    .hero { text-align: center; padding: 100px 60px 80px; position: relative; overflow: hidden; }
+    .hero-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.15; animation: float 8s ease-in-out infinite; }
+    .orb1 { width: 500px; height: 500px; background: var(--p1); top: -100px; left: -100px; animation-delay: 0s; }
+    .orb2 { width: 400px; height: 400px; background: var(--p3); top: -50px; right: -80px; animation-delay: 3s; }
+    .orb3 { width: 300px; height: 300px; background: var(--p2); bottom: -50px; left: 50%; animation-delay: 5s; }
+    @keyframes float { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-30px)} }
+
+    .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,60,172,0.08); border: 1px solid rgba(255,60,172,0.25); border-radius: 50px; padding: 6px 16px; font-size: 13px; color: var(--p1); font-weight: 500; margin-bottom: 32px; animation: fadeUp 0.6s ease both; }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--p1); animation: pulse-dot 2s infinite; }
+    @keyframes pulse-dot { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.5);opacity:0.5} }
+
+    .hero h1 { font-size: 72px; font-weight: 800; line-height: 1.05; margin-bottom: 24px; animation: fadeUp 0.6s 0.1s ease both; }
+    .hero-sub { font-size: 20px; color: var(--muted); max-width: 600px; margin: 0 auto 40px; line-height: 1.6; animation: fadeUp 0.6s 0.2s ease both; }
+    .hero-ctas { display: flex; gap: 16px; justify-content: center; animation: fadeUp 0.6s 0.3s ease both; }
+    .hero-social { margin-top: 24px; color: var(--muted); font-size: 13px; animation: fadeUp 0.6s 0.4s ease both; }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+    .hero-visual { margin: 64px auto 0; max-width: 860px; animation: fadeUp 0.8s 0.5s ease both; }
+    .dashboard-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; transform: perspective(1200px) rotateX(6deg); box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px var(--border); animation: bob 5s ease-in-out infinite; }
+    @keyframes bob { 0%,100%{transform:perspective(1200px) rotateX(6deg) translateY(0)} 50%{transform:perspective(1200px) rotateX(6deg) translateY(-10px)} }
+    .db-topbar { background: var(--surface2); border-bottom: 1px solid var(--border); padding: 12px 20px; display: flex; align-items: center; gap: 8px; }
+    .db-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .db-content { padding: 20px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .db-stat { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .db-stat-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; font-family: 'Fira Code', monospace; }
+    .db-stat-val { font-size: 22px; font-weight: 700; }
+    .db-ai-queue { background: var(--surface2); border: 1px solid rgba(255,60,172,0.2); border-radius: 10px; padding: 14px; grid-column: span 3; }
+    .ai-queue-header { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--p1); margin-bottom: 10px; }
+    .ai-action-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+    .ai-action-row:last-child { border-bottom: none; }
+    .ai-tag { padding: 3px 8px; border-radius: 4px; font-size: 10px; font-weight: 600; font-family: 'Fira Code', monospace; }
+    .tag-reprio { background: rgba(255,60,172,0.15); color: var(--p1); }
+    .tag-create { background: rgba(5,240,160,0.12); color: var(--teal); }
+    .tag-update { background: rgba(43,134,197,0.15); color: var(--p3); }
+    .approve-btn { padding: 3px 10px; border-radius: 4px; background: rgba(5,240,160,0.12); color: var(--teal); border: 1px solid rgba(5,240,160,0.2); font-size: 10px; cursor: pointer; }
+    .pills-row { display: flex; gap: 12px; justify-content: center; margin-top: 40px; flex-wrap: wrap; animation: fadeUp 0.6s 0.6s ease both; }
+    .pill { background: var(--surface); border: 1px solid var(--border); border-radius: 50px; padding: 10px 20px; font-size: 13px; font-weight: 500; color: var(--muted); display: flex; align-items: center; gap: 8px; transition: all 0.2s; cursor: default; }
+    .pill:hover { border-color: var(--p1); color: var(--text); transform: translateY(-2px); }
+    .pill-icon { font-size: 14px; }
+
+    section { padding: 100px 60px; }
+    .section-label { font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--p1); margin-bottom: 16px; font-family: 'Fira Code', monospace; }
+    .section-title { font-size: 48px; font-weight: 800; line-height: 1.1; margin-bottom: 20px; }
+    .section-sub { font-size: 18px; color: var(--muted); max-width: 560px; line-height: 1.6; }
+
+    .features { background: var(--bg); }
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-top: 60px; }
+    .feature-card { background: var(--surface); padding: 32px; transition: background 0.2s; cursor: default; }
+    .feature-card:hover { background: var(--surface2); }
+    .feature-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 20px; }
+    .feature-card h3 { font-size: 17px; font-weight: 600; margin-bottom: 10px; }
+    .feature-card p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+    .feature-ai-tag { display: inline-flex; align-items: center; gap: 5px; margin-top: 12px; font-size: 11px; color: var(--p1); font-family: 'Fira Code', monospace; }
+
+    .how-it-works { background: var(--surface); }
+    .steps { display: flex; flex-direction: column; gap: 0; margin-top: 60px; max-width: 720px; }
+    .step { display: flex; gap: 24px; position: relative; }
+    .step:not(:last-child)::after { content: ''; position: absolute; left: 19px; top: 48px; bottom: -20px; width: 1px; background: var(--border); }
+    .step-num { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; font-family: 'Fira Code', monospace; color: var(--p1); }
+    .step-body { padding-bottom: 40px; }
+    .step h3 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+    .step p { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+    .pricing { background: var(--bg); }
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 60px; }
+    .price-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 32px; position: relative; transition: transform 0.2s, border-color 0.2s; }
+    .price-card:hover { transform: translateY(-4px); }
+    .price-card.featured { border-color: var(--p1); background: var(--surface2); }
+    .price-card.featured::before { content: 'Most popular'; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--grad); padding: 4px 16px; border-radius: 50px; font-size: 11px; font-weight: 600; color: #fff; white-space: nowrap; }
+    .price-name { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; font-family: 'Fira Code', monospace; }
+    .price-amount { font-size: 48px; font-weight: 800; margin-bottom: 4px; }
+    .price-per { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+    .price-features { list-style: none; margin-bottom: 28px; }
+    .price-features li { font-size: 14px; color: var(--muted); padding: 8px 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+    .price-features li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); flex-shrink: 0; }
+    .price-cta { width: 100%; padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .price-cta-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .price-cta-ghost:hover { border-color: var(--p1); color: var(--p1); }
+
+    .auth-section { background: var(--surface); }
+    .auth-container { max-width: 440px; margin: 60px auto 0; background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 40px; }
+    .auth-tabs { display: flex; background: var(--bg); border-radius: 10px; padding: 4px; margin-bottom: 32px; }
+    .auth-tab { flex: 1; padding: 10px; text-align: center; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; color: var(--muted); border: none; background: transparent; }
+    .auth-tab.active { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .auth-field { margin-bottom: 16px; }
+    .auth-field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; font-weight: 500; }
+    .auth-field input { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; font-size: 14px; color: var(--text); font-family: inherit; transition: border-color 0.2s; outline: none; }
+    .auth-field input:focus { border-color: var(--p1); }
+    .auth-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--muted); font-size: 12px; }
+    .auth-divider::before,.auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .oauth-btns { display: flex; gap: 10px; }
+    .oauth-btn { flex: 1; padding: 11px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--muted); font-size: 13px; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+    .oauth-btn:hover { border-color: var(--p2); color: var(--text); }
+
+    .cta-section { background: var(--bg); text-align: center; padding: 100px 60px; }
+    .cta-box { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 80px 60px; max-width: 700px; margin: 0 auto; position: relative; overflow: hidden; }
+    .cta-box::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,60,172,0.06), rgba(43,134,197,0.06)); pointer-events: none; }
+    .cta-box h2 { font-size: 48px; font-weight: 800; margin-bottom: 20px; line-height: 1.1; }
+    .cta-box p { font-size: 17px; color: var(--muted); margin-bottom: 36px; }
+    .cta-btns { display: flex; gap: 16px; justify-content: center; }
+
+    footer { background: var(--surface); border-top: 1px solid var(--border); padding: 40px 60px; display: flex; align-items: center; justify-content: space-between; }
+    .footer-logo { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { color: var(--muted); font-size: 13px; text-decoration: none; cursor: pointer; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--text); }
+    .footer-copy { color: var(--muted); font-size: 13px; }
+
+    .toast { position: fixed; top: 24px; right: 24px; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 14px 20px; font-size: 14px; z-index: 999; transform: translateX(120%); transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1); max-width: 280px; }
+    .toast.show { transform: translateX(0); }
+    .toast-icon { margin-right: 8px; }
+
+    .section-header { margin-bottom: 0; }
+
+    .scroll-section { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .scroll-section.visible { opacity: 1; transform: translateY(0); }
+  </style>
+
+  <div class="toast" id="toast"><span class="toast-icon">✦</span><span id="toast-msg">Signed in successfully!</span></div>
+
+  <nav>
+    <div class="nav-logo">
+      <span class="spark">✦</span>
+      <span class="grad-text">FlowMind AI</span>
+    </div>
+    <div class="nav-links">
+      <a onclick="scrollTo('features-s')">Features</a>
+      <a onclick="scrollTo('how-s')">How it works</a>
+      <a onclick="scrollTo('pricing-s')">Pricing</a>
+      <a onclick="scrollTo('auth-s')">Login</a>
+    </div>
+    <div class="nav-actions">
+      <span class="nav-signin" onclick="scrollTo('auth-s')">Sign in</span>
+      <button class="grad-btn" onclick="scrollTo('auth-s')"><span>Start free →</span></button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-bg">
+      <div class="orb orb1"></div>
+      <div class="orb orb2"></div>
+      <div class="orb orb3"></div>
+    </div>
+    <div class="hero-badge"><span class="badge-dot"></span> Now in early access — 200+ teams onboarded</div>
+    <h1>Your AI product manager.<br /><span class="grad-text">Always on.</span></h1>
+    <p class="hero-sub">Initialize full projects from a single prompt. Auto-generate tasks, sprints, and reports. Let AI handle the PM overhead while your team ships.</p>
+    <div class="hero-ctas">
+      <button class="grad-btn" onclick="scrollTo('auth-s')"><span>Start free — no card needed</span></button>
+      <button class="ghost-btn" onclick="showToast('Demo coming soon — join waitlist first!')">See it in action ▶</button>
+    </div>
+    <p class="hero-social">Trusted by engineering teams at Mintlify, Graphite, and Codeium</p>
+
+    <div class="hero-visual">
+      <div class="dashboard-card">
+        <div class="db-topbar">
+          <div class="db-dot" style="background:#ff5f57"></div>
+          <div class="db-dot" style="background:#febc2e"></div>
+          <div class="db-dot" style="background:#28c840"></div>
+          <span style="margin-left:12px;font-size:12px;color:var(--muted);font-family:'Fira Code',monospace">flowmind.ai / acme-app / dashboard</span>
+        </div>
+        <div class="db-content">
+          <div class="db-stat">
+            <div class="db-stat-label">tasks this sprint</div>
+            <div class="db-stat-val grad-text">24</div>
+            <div style="height:4px;background:var(--border);border-radius:2px;margin-top:8px"><div style="height:4px;background:var(--grad2);border-radius:2px;width:58%"></div></div>
+          </div>
+          <div class="db-stat">
+            <div class="db-stat-label">sprint health</div>
+            <div class="db-stat-val" style="color:var(--warn);font-size:16px;padding-top:4px">⚠ At risk</div>
+          </div>
+          <div class="db-stat">
+            <div class="db-stat-label">ai actions today</div>
+            <div class="db-stat-val" style="color:var(--teal)">7</div>
+          </div>
+          <div class="db-ai-queue">
+            <div class="ai-queue-header"><span class="spark" style="font-size:14px">✦</span> AI Action Queue — 3 pending approval</div>
+            <div class="ai-action-row">
+              <span class="ai-tag tag-reprio">REPRIORITIZE</span>
+              <span style="color:var(--muted);font-size:12px">Move auth tasks to top of Sprint 5</span>
+              <button class="approve-btn">Approve</button>
+            </div>
+            <div class="ai-action-row">
+              <span class="ai-tag tag-create">CREATE TASK</span>
+              <span style="color:var(--muted);font-size:12px">Add API rate limiting to backlog</span>
+              <button class="approve-btn">Approve</button>
+            </div>
+            <div class="ai-action-row">
+              <span class="ai-tag tag-update">UPDATE</span>
+              <span style="color:var(--muted);font-size:12px">Extend Sprint 5 by 3 days</span>
+              <button class="approve-btn">Approve</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pills-row">
+      <div class="pill"><span class="pill-icon">⚡</span> Prompt to Project</div>
+      <div class="pill"><span class="pill-icon">🔄</span> Auto Sprint Planning</div>
+      <div class="pill"><span class="pill-icon">📊</span> Impact Analysis</div>
+      <div class="pill"><span class="pill-icon">📋</span> Standup Reports</div>
+      <div class="pill"><span class="pill-icon">🔍</span> Audit Logs</div>
+    </div>
+  </section>
+
+  <section class="features scroll-section" id="features-s">
+    <div class="section-label">Features</div>
+    <div class="section-title">Everything your PM team<br /><span class="grad-text">needs to ship faster</span></div>
+    <p class="section-sub">Built for engineering teams where the roadmap changes weekly and PM overhead is killing velocity.</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(255,60,172,0.12)">⚡</div>
+        <h3>Prompt to Project</h3>
+        <p>Describe your product in plain English. FlowMind generates goals, features, sprint plan, and task breakdown in under 60 seconds.</p>
+        <div class="feature-ai-tag"><span class="spark" style="font-size:12px">✦</span> AI-powered</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(5,240,160,0.1)">🔄</div>
+        <h3>Auto Sprint Planning</h3>
+        <p>Sprints are generated automatically based on priorities, dependencies, and team capacity. Re-planned instantly when scope changes.</p>
+        <div class="feature-ai-tag"><span class="spark" style="font-size:12px">✦</span> AI-powered</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(43,134,197,0.12)">📥</div>
+        <h3>Smart Import</h3>
+        <p>Import from PRDs, PDFs, GitHub issues, CSV files, or existing tools. AI extracts features and tasks automatically.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(120,75,160,0.15)">🔍</div>
+        <h3>Change Impact Analysis</h3>
+        <p>Edit any requirement and see exactly which tasks, sprints, and deadlines are affected — before you commit the change.</p>
+        <div class="feature-ai-tag"><span class="spark" style="font-size:12px">✦</span> AI-powered</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(255,184,48,0.1)">🧠</div>
+        <h3>Human-in-the-Loop</h3>
+        <p>Configure which AI actions need your approval. High-impact decisions always require confirmation with full reasoning shown.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(255,60,172,0.1)">📋</div>
+        <h3>Auto Standups</h3>
+        <p>Daily progress reports generated automatically every morning. Replace your daily standup with a digest your team actually reads.</p>
+        <div class="feature-ai-tag"><span class="spark" style="font-size:12px">✦</span> AI-powered</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(5,240,160,0.1)">🗂️</div>
+        <h3>Full Audit Log</h3>
+        <p>Every action — AI or human — is logged with reasoning, timestamps, and context. View diffs, compare versions, revert anything.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(43,134,197,0.12)">💬</div>
+        <h3>Developer Q&amp;A</h3>
+        <p>Developers ask questions and get answers with full project context. No more "who knows why this decision was made?"</p>
+        <div class="feature-ai-tag"><span class="spark" style="font-size:12px">✦</span> AI-powered</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(120,75,160,0.15)">🎛️</div>
+        <h3>Automation Controls</h3>
+        <p>Granular toggles per module. Set any action to Auto, Notify, or Confirm. Full control over what the AI does on its own.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="how-it-works scroll-section" id="how-s">
+    <div class="section-label">How it works</div>
+    <div class="section-title">From prompt to<br /><span class="grad-text">shipping in minutes</span></div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-body">
+          <h3>Describe what you're building</h3>
+          <p>Write one paragraph about your product, team size, and timeline. That's all the input FlowMind needs to initialize a full project structure with goals, features, and success metrics.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-body">
+          <h3>AI generates your full project</h3>
+          <p>FlowMind decomposes features into epics, stories, and tasks. Estimates effort, resolves dependencies, and populates your first 3 sprints — all within 60 seconds.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-body">
+          <h3>Configure your automation level</h3>
+          <p>Decide which AI actions run automatically, which notify you, and which require approval. Every team is different — the system adapts to your trust level.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <div class="step-body">
+          <h3>Ship. The AI handles the rest.</h3>
+          <p>FlowMind monitors your project continuously. When requirements change, it analyzes impact. When sprint ends, it generates the report. When developers ask questions, it answers with full context.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pricing scroll-section" id="pricing-s">
+    <div class="section-label">Pricing</div>
+    <div class="section-title">Simple, transparent<br /><span class="grad-text">pricing for every stage</span></div>
+    <p class="section-sub">Start with a hands-on pilot. Scale as your team grows. No free tier — we're serious about ROI from day one.</p>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="price-name">Pilot</div>
+        <div class="price-amount grad-text">$800</div>
+        <div class="price-per">per month + $500 setup</div>
+        <ul class="price-features">
+          <li>Up to 3 projects</li>
+          <li>10 team members</li>
+          <li>Weekly onboarding call</li>
+          <li>All core AI features</li>
+          <li>Full audit log</li>
+          <li>Email support</li>
+        </ul>
+        <button class="price-cta price-cta-ghost" onclick="scrollTo('auth-s')">Get started →</button>
+      </div>
+      <div class="price-card featured">
+        <div class="price-name">Team</div>
+        <div class="price-amount grad-text">$1,500</div>
+        <div class="price-per">per month</div>
+        <ul class="price-features">
+          <li>Up to 10 projects</li>
+          <li>25 team members</li>
+          <li>Slack integration</li>
+          <li>All AI features + HITL queue</li>
+          <li>Sprint &amp; change reports</li>
+          <li>Priority Slack support</li>
+        </ul>
+        <button class="grad-btn" style="width:100%;padding:12px" onclick="scrollTo('auth-s')"><span>Get started →</span></button>
+      </div>
+      <div class="price-card">
+        <div class="price-name">Growth</div>
+        <div class="price-amount grad-text">$3,000</div>
+        <div class="price-per">per month</div>
+        <ul class="price-features">
+          <li>Unlimited projects</li>
+          <li>50+ team members</li>
+          <li>Dedicated setup &amp; config</li>
+          <li>Custom automation rules</li>
+          <li>GitHub + Jira sync</li>
+          <li>Dedicated account manager</li>
+        </ul>
+        <button class="price-cta price-cta-ghost" onclick="scrollTo('auth-s')">Talk to us →</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="auth-section scroll-section" id="auth-s">
+    <div class="section-label">Get access</div>
+    <div class="section-title" style="text-align:center">Start your first project<br /><span class="grad-text">today</span></div>
+    <div class="auth-container">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-signup" onclick="switchTab('signup')">Create account</button>
+        <button class="auth-tab" id="tab-login" onclick="switchTab('login')">Sign in</button>
+      </div>
+      <div id="signup-form">
+        <div class="auth-field"><label>Full name</label><input type="text" placeholder="Sarah Kim" /></div>
+        <div class="auth-field"><label>Work email</label><input type="email" placeholder="sarah@company.com" /></div>
+        <div class="auth-field"><label>Password</label><input type="password" placeholder="Min. 8 characters" /></div>
+        <button class="grad-btn" style="width:100%;margin-top:8px" onclick="handleAuth('signup')"><span>Create account →</span></button>
+        <div class="auth-divider">or continue with</div>
+        <div class="oauth-btns">
+          <button class="oauth-btn" onclick="handleAuth('google')">G  Google</button>
+          <button class="oauth-btn" onclick="handleAuth('github')">⌥ GitHub</button>
+        </div>
+      </div>
+      <div id="login-form" style="display:none">
+        <div class="auth-field"><label>Work email</label><input type="email" placeholder="sarah@company.com" /></div>
+        <div class="auth-field"><label>Password</label><input type="password" placeholder="Your password" /></div>
+        <button class="grad-btn" style="width:100%;margin-top:8px" onclick="handleAuth('login')"><span>Sign in →</span></button>
+        <div class="auth-divider">or continue with</div>
+        <div class="oauth-btns">
+          <button class="oauth-btn" onclick="handleAuth('google')">G  Google</button>
+          <button class="oauth-btn" onclick="handleAuth('github')">⌥ GitHub</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section scroll-section">
+    <div class="cta-box">
+      <h2>Stop managing tasks.<br /><span class="grad-text">Start shipping product.</span></h2>
+      <p>Join 200+ engineering teams using FlowMind to cut planning overhead and ship faster.</p>
+      <div class="cta-btns">
+        <button class="grad-btn" onclick="scrollTo('auth-s')"><span>Start free — no card needed</span></button>
+        <button class="ghost-btn" onclick="showToast('Book a demo → hello@flowmind.ai')">Book a demo</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-logo"><span class="spark" style="font-size:16px">✦</span><span class="grad-text">FlowMind AI</span></div>
+    <div class="footer-links">
+      <a>Features</a><a>Pricing</a><a>Docs</a><a>Blog</a><a>Privacy</a>
+    </div>
+    <div class="footer-copy">© 2026 FlowMind AI. All rights reserved.</div>
+  </footer>
+
+  <script>
+    function scrollTo(id) {
+      document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+      document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+      document.getElementById('signup-form').style.display = tab === 'signup' ? 'block' : 'none';
+      document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
+    }
+
+    function handleAuth(type) {
+      const msgs = {
+        signup: '✦ Account created! Check your email.',
+        login: '✦ Signed in successfully!',
+        google: '✦ Redirecting to Google...',
+        github: '✦ Redirecting to GitHub...'
+      };
+      showToast(msgs[type] || 'Success!');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.scroll-section').forEach(s => observer.observe(s));
+  </script>
 </Layout>
