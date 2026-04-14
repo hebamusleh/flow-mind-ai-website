@@ -1,0 +1,215 @@
+---
+export const prerender = false;
+
+import { getWaitlistCount } from '../lib/waitlist';
+import { readFileSync, existsSync } from 'fs';
+import { join } from 'path';
+
+const ADMIN_PASSWORD = import.meta.env.ADMIN_PASSWORD ?? 'admin123';
+
+const query = Astro.url.searchParams;
+const submitted = Astro.request.method === 'POST';
+
+let authed = false;
+let error = '';
+let entries: any[] = [];
+
+if (submitted) {
+  const form = await Astro.request.formData();
+  const password = form.get('password') as string;
+  if (password === ADMIN_PASSWORD) {
+    // redirect with session cookie-like approach via query param
+    return Astro.redirect('/admin?auth=1&pw=' + encodeURIComponent(password));
+  } else {
+    error = 'Incorrect password.';
+  }
+} else {
+  const pw = query.get('pw');
+  authed = pw === ADMIN_PASSWORD;
+}
+
+let topTeamSize = '—';
+let latestDate = '—';
+
+if (authed) {
+  const filePath = join(process.cwd(), 'data', 'waitlist.json');
+  if (existsSync(filePath)) {
+    entries = JSON.parse(readFileSync(filePath, 'utf-8'));
+  }
+  if (entries.length > 0) {
+    latestDate = new Date(entries[entries.length - 1].joinedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const counts: { [key: string]: number } = {};
+    entries.forEach((e: any) => { if (e.teamSize) counts[e.teamSize] = (counts[e.teamSize] ?? 0) + 1; });
+    const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+    if (top) topTeamSize = top[0];
+  }
+}
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Waitlist Admin — FlowMind AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #070714; --surface: #0E0E1F; --surface2: #14142A;
+      --border: #1E1E3F; --p1: #FF3CAC; --p2: #784BA0; --p3: #2B86C5;
+      --teal: #05F0A0; --text: #EEEEFF; --muted: #8888BB;
+      --grad: linear-gradient(135deg, #FF3CAC, #784BA0, #2B86C5);
+    }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* LOGIN */
+    .login-wrap { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
+    .login-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 48px 40px; width: 100%; max-width: 400px; }
+    .login-logo { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; margin-bottom: 32px; }
+    .spark { animation: spin-pulse 3s infinite; display: inline-block; }
+    @keyframes spin-pulse { 0%,100%{transform:rotate(0deg) scale(1)} 50%{transform:rotate(180deg) scale(1.2)} }
+    .grad-text { background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .login-card h2 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+    .login-card p { font-size: 14px; color: var(--muted); margin-bottom: 28px; }
+    .field label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 7px; letter-spacing: 0.5px; text-transform: uppercase; font-family: 'Fira Code', monospace; }
+    .field input { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; font-size: 14px; color: var(--text); font-family: inherit; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+    .field input:focus { border-color: var(--p1); box-shadow: 0 0 0 3px rgba(255,60,172,0.08); }
+    .error-msg { font-size: 13px; color: var(--p1); margin-top: 10px; }
+    .grad-btn { background: var(--grad); border: none; color: #fff; padding: 13px 24px; border-radius: 50px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 18px; transition: transform 0.2s, box-shadow 0.2s; }
+    .grad-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,60,172,0.35); }
+
+    /* ADMIN LAYOUT */
+    header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 18px 40px; display: flex; align-items: center; justify-content: space-between; }
+    .header-logo { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; }
+    .header-badge { font-size: 11px; font-weight: 600; font-family: 'Fira Code', monospace; color: var(--muted); background: var(--surface2); border: 1px solid var(--border); padding: 4px 12px; border-radius: 50px; }
+    .logout-link { font-size: 13px; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .logout-link:hover { color: var(--p1); }
+    main { padding: 40px; max-width: 1100px; margin: 0 auto; }
+
+    /* STATS */
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 36px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px 28px; }
+    .stat-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-family: 'Fira Code', monospace; margin-bottom: 10px; }
+    .stat-value { font-size: 36px; font-weight: 800; }
+
+    /* TABLE */
+    .table-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .table-header h2 { font-size: 17px; font-weight: 700; }
+    .export-btn { font-size: 13px; font-weight: 600; color: var(--p1); background: rgba(255,60,172,0.08); border: 1px solid rgba(255,60,172,0.2); border-radius: 8px; padding: 7px 16px; cursor: pointer; text-decoration: none; transition: background 0.2s; }
+    .export-btn:hover { background: rgba(255,60,172,0.15); }
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: var(--surface2); }
+    th { text-align: left; padding: 13px 20px; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-family: 'Fira Code', monospace; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 14px 20px; font-size: 13px; border-bottom: 1px solid var(--border); color: var(--text); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface2); }
+    .pos-badge { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(255,60,172,0.1); border: 1px solid rgba(255,60,172,0.2); font-size: 12px; font-weight: 700; color: var(--p1); font-family: 'Fira Code', monospace; }
+    .size-pill { background: var(--surface2); border: 1px solid var(--border); border-radius: 50px; padding: 3px 10px; font-size: 11px; color: var(--muted); font-family: 'Fira Code', monospace; }
+    .empty-state { text-align: center; padding: 60px 20px; }
+    .empty-state p { color: var(--muted); font-size: 15px; }
+
+    @media (max-width: 768px) {
+      main { padding: 24px 16px; }
+      header { padding: 14px 20px; }
+      .stats-row { grid-template-columns: 1fr; }
+      th, td { padding: 12px 14px; }
+      .th-company, .td-company { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+{!authed ? (
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo">
+        <span class="spark">✦</span>
+        <span class="grad-text">FlowMind AI</span>
+      </div>
+      <h2>Admin access</h2>
+      <p>Enter your password to view waitlist submissions.</p>
+      <form method="POST">
+        <div class="field">
+          <label>Password</label>
+          <input type="password" name="password" autofocus required placeholder="••••••••" />
+        </div>
+        {error && <p class="error-msg">{error}</p>}
+        <button type="submit" class="grad-btn">Unlock dashboard →</button>
+      </form>
+    </div>
+  </div>
+) : (
+  <>
+    <header>
+      <div class="header-logo">
+        <span class="spark">✦</span>
+        <span class="grad-text">FlowMind AI</span>
+        <span class="header-badge">Admin</span>
+      </div>
+      <a href="/admin" class="logout-link">← Lock</a>
+    </header>
+
+    <main>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Total signups</div>
+          <div class="stat-value grad-text">{entries.length}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Latest signup</div>
+          <div class="stat-value" style="font-size:18px;padding-top:8px">{latestDate}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Most common team size</div>
+          <div class="stat-value" style="font-size:18px;padding-top:8px">{topTeamSize}</div>
+        </div>
+      </div>
+
+      <div class="table-header">
+        <h2>Submissions</h2>
+        <a class="export-btn" href={`/api/waitlist/export?pw=${encodeURIComponent(Astro.url.searchParams.get('pw') ?? '')}`}>
+          Export CSV
+        </a>
+      </div>
+
+      <div class="table-wrap">
+        {entries.length === 0 ? (
+          <div class="empty-state"><p>No submissions yet. Share your waitlist link to get started!</p></div>
+        ) : (
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th class="th-company">Company</th>
+                <th>Team size</th>
+                <th>Joined</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...entries].reverse().map((entry) => (
+                <tr>
+                  <td><span class="pos-badge">{entry.position}</span></td>
+                  <td style="font-weight:600">{entry.name}</td>
+                  <td style="color:var(--muted)">{entry.email}</td>
+                  <td class="td-company" style="color:var(--muted)">{entry.company || '—'}</td>
+                  <td><span class="size-pill">{entry.teamSize || '—'}</span></td>
+                  <td style="color:var(--muted);font-family:'Fira Code',monospace;font-size:12px">
+                    {new Date(entry.joinedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </main>
+  </>
+)}
+
+</body>
+</html>

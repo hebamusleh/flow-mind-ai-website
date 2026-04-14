@@ -520,12 +520,12 @@ import Layout from '../layouts/Layout.astro';
     <div class="footer-copy">© 2026 FlowMind AI. All rights reserved.</div>
   </footer>
 
-  <script>
+  <script is:inline>
     function scrollTo(id) {
       document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    function handleWaitlist(e) {
+    async function handleWaitlist(e) {
       e.preventDefault();
       const name = document.getElementById('wl-name').value.trim();
       const email = document.getElementById('wl-email').value.trim();
@@ -539,17 +539,49 @@ import Layout from '../layouts/Layout.astro';
         });
         return;
       }
-      document.getElementById('wl-position-num').textContent = String(Math.floor(Math.random() * 60) + 220);
-      const formState = document.getElementById('wl-form-state');
-      const successState = document.getElementById('wl-success-state');
-      formState.style.opacity = '0';
-      formState.style.transition = 'opacity 0.3s';
-      setTimeout(() => {
-        formState.style.display = 'none';
-        successState.style.display = 'block';
-        successState.style.opacity = '0';
-        requestAnimationFrame(() => { successState.style.opacity = '1'; });
-      }, 300);
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      const originalHTML = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>Submitting...</span>';
+
+      try {
+        const res = await fetch('/api/waitlist', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name,
+            email,
+            company: document.getElementById('wl-company').value.trim(),
+            teamSize: document.getElementById('wl-size').value,
+          }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          showToast(data.error || 'Something went wrong. Please try again.');
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalHTML;
+          return;
+        }
+
+        document.getElementById('wl-position-num').textContent = String(data.position);
+        const formState = document.getElementById('wl-form-state');
+        const successState = document.getElementById('wl-success-state');
+        formState.style.opacity = '0';
+        formState.style.transition = 'opacity 0.3s';
+        setTimeout(() => {
+          formState.style.display = 'none';
+          successState.style.display = 'block';
+          successState.style.opacity = '0';
+          requestAnimationFrame(() => { successState.style.opacity = '1'; });
+        }, 300);
+      } catch {
+        showToast('Network error. Please check your connection and try again.');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalHTML;
+      }
     }
 
     function showToast(msg) {
