@@ -184,19 +184,57 @@ import Layout from '../layouts/Layout.astro';
     .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.65s ease, transform 0.65s ease; }
     .reveal.visible { opacity: 1; transform: translateY(0); }
 
+    @media (max-width: 1024px) {
+      nav { padding: 16px 32px; }
+      .page-hero { padding: 64px 32px 48px; }
+      .page-hero h1 { font-size: 52px; }
+      .steps-wrapper { padding: 60px 32px; max-width: 100%; }
+      .step-block { gap: 48px; }
+      .compare-section { padding: 60px 32px; }
+      .cta-section { padding: 80px 32px; }
+      footer { padding: 32px 32px; }
+    }
+
     @media (max-width: 900px) {
-      .step-block { grid-template-columns: 1fr; gap: 36px; }
+      .step-block { grid-template-columns: 1fr; gap: 32px; }
       .step-block:nth-child(even) .step-text, .step-block:nth-child(even) .step-visual { order: unset; }
-      nav { padding: 16px 24px; }
-      .page-hero { padding: 60px 24px 40px; }
-      .page-hero h1 { font-size: 42px; }
+      .step-text h2 { font-size: 28px; }
+      nav { padding: 14px 24px; }
+      .nav-links { display: none; }
+      .page-hero { padding: 56px 24px 40px; }
+      .page-hero h1 { font-size: 38px; }
       .steps-wrapper { padding: 40px 24px; }
       .compare-section { padding: 60px 24px; }
+      .compare-inner { overflow-x: auto; }
+      .compare-table { min-width: 540px; }
       .cta-section { padding: 60px 24px; }
       .cta-box { padding: 48px 28px; }
-      .cta-box h2 { font-size: 34px; }
-      footer { padding: 32px 24px; flex-direction: column; gap: 20px; text-align: center; }
-      .nav-links { display: none; }
+      .cta-box h2 { font-size: 32px; }
+      .cta-btns { flex-direction: column; align-items: center; gap: 12px; }
+      .cta-btns .grad-btn, .cta-btns .ghost-btn { width: 100%; max-width: 320px; }
+      footer { padding: 28px 24px; flex-direction: column; gap: 20px; text-align: center; }
+      .footer-links { flex-wrap: wrap; justify-content: center; }
+    }
+
+    @media (max-width: 600px) {
+      .page-hero h1 { font-size: 30px; }
+      .page-hero p { font-size: 15px; }
+      .step-num { font-size: 9px; }
+      .step-text h2 { font-size: 24px; }
+      .step-text p { font-size: 14px; }
+      .mock-body { padding: 14px; }
+      .toggle-ctrl { flex-direction: row; gap: 3px; }
+      .toggle-opt { padding: 4px 7px; font-size: 9px; }
+      .toggle-name { font-size: 12px; }
+      .feed-stats { grid-template-columns: 1fr 1fr 1fr; }
+      .compare-header h2 { font-size: 28px; }
+      .nav-actions .nav-signin { display: none; }
+    }
+
+    @media (max-width: 400px) {
+      .step-eyebrow { flex-direction: column; align-items: flex-start; gap: 6px; }
+      .feed-stats { grid-template-columns: 1fr; }
+      .sprint-row { flex-wrap: wrap; }
     }
   </style>
 
@@ -212,7 +250,7 @@ import Layout from '../layouts/Layout.astro';
       <a href="/features">Features</a>
       <a href="/how-it-works" class="active" style="color:var(--text)">How it works</a>
       <a href="/#pricing-s">Pricing</a>
-      <a href="/#auth-s">Login</a>
+      <a href="/waitlist">Join waitlist</a>
     </div>
     <div class="nav-actions">
       <a href="/#auth-s" class="nav-signin">Sign in</a>
@@ -227,7 +265,7 @@ import Layout from '../layouts/Layout.astro';
       <div class="orb orb2"></div>
     </div>
     <div class="section-label">How it works</div>
-    <h1>From prompt to shipping<br /><span class="grad-text">in under 60 seconds</span></h1>
+    <h1>From prompt to shipping<br /><span class="grad-text">in under 120 seconds</span></h1>
     <p>No setup. No templates. Just describe your product and let FlowMind do the rest.</p>
   </div>
 
@@ -282,7 +320,7 @@ import Layout from '../layouts/Layout.astro';
           <span class="step-time">~20 seconds</span>
         </div>
         <h2>AI generates<br /><span class="grad-text">your full project</span></h2>
-        <p>FlowMind decomposes your product into epics, stories, and tasks. It estimates effort, resolves dependencies, and populates your first 3 sprints — all within 60 seconds of hitting generate.</p>
+        <p>FlowMind decomposes your product into epics, stories, and tasks. It estimates effort, resolves dependencies, and populates your first 3 sprints — all within 120 seconds of hitting generate.</p>
         <ul class="step-bullets">
           <li>Tasks auto-sized to your team's capacity and experience level</li>
           <li>Dependencies mapped and sequenced to prevent blockers</li>
@@ -483,7 +521,7 @@ import Layout from '../layouts/Layout.astro';
           <tr>
             <td>Project initialization</td>
             <td class="td-bad">2–3 days of planning</td>
-            <td class="td-good"><span class="spark-small">✦</span>Under 60 seconds</td>
+            <td class="td-good"><span class="spark-small">✦</span>Under 120 seconds</td>
           </tr>
           <tr>
             <td>Sprint planning</td>

@@ -1,0 +1,240 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout>
+  <style is:global>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #070714;
+      --surface: #0E0E1F;
+      --surface2: #14142A;
+      --border: #1E1E3F;
+      --p1: #FF3CAC;
+      --p2: #784BA0;
+      --p3: #2B86C5;
+      --teal: #05F0A0;
+      --warn: #FFB830;
+      --text: #EEEEFF;
+      --muted: #8888BB;
+      --grad: linear-gradient(135deg, #FF3CAC, #784BA0, #2B86C5);
+      --grad2: linear-gradient(90deg, #FF3CAC, #784BA0, #2B86C5);
+    }
+
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; min-height: 100vh; }
+
+    .grad-text { background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .grad-btn { background: var(--grad); border: none; color: #fff; padding: 14px 32px; border-radius: 50px; font-size: 15px; font-weight: 600; cursor: pointer; position: relative; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
+    .grad-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #2B86C5, #784BA0, #FF3CAC); opacity: 0; transition: opacity 0.3s; }
+    .grad-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,60,172,0.35); }
+    .grad-btn:hover::after { opacity: 1; }
+    .grad-btn span { position: relative; z-index: 1; }
+
+    /* ── Nav ─────────────────────────────────────────────────────── */
+    nav { display: flex; align-items: center; justify-content: space-between; padding: 20px 60px; position: sticky; top: 0; z-index: 100; background: rgba(7,7,20,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .nav-logo { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; text-decoration: none; }
+    .spark { font-size: 20px; animation: spin-pulse 3s infinite; display: inline-block; }
+    @keyframes spin-pulse { 0%,100%{transform:rotate(0deg) scale(1);opacity:1} 50%{transform:rotate(180deg) scale(1.2);opacity:0.7} }
+    .nav-links { display: flex; gap: 36px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a.active { color: var(--text); }
+
+    /* ── Page layout ─────────────────────────────────────────────── */
+    .page-wrap { min-height: calc(100vh - 65px); display: flex; align-items: center; justify-content: center; padding: 60px 24px; position: relative; overflow: hidden; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.1; pointer-events: none; }
+    .orb1 { width: 700px; height: 700px; background: var(--p1); top: -200px; left: -200px; animation: float 10s ease-in-out infinite; }
+    .orb2 { width: 500px; height: 500px; background: var(--p3); bottom: -150px; right: -150px; animation: float 8s ease-in-out infinite reverse; }
+    .orb3 { width: 300px; height: 300px; background: var(--p2); top: 50%; left: 50%; transform: translate(-50%,-50%); animation: float 12s ease-in-out infinite; }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-30px)} }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 56px 52px; width: 100%; max-width: 500px; position: relative; z-index: 1; box-shadow: 0 32px 80px rgba(0,0,0,0.5); }
+    .card::before { content: ''; position: absolute; inset: 0; border-radius: 24px; background: linear-gradient(135deg, rgba(255,60,172,0.04), rgba(43,134,197,0.04)); pointer-events: none; }
+
+    /* ── Card states ─────────────────────────────────────────────── */
+    #form-state, #success-state { transition: opacity 0.4s ease; }
+    #success-state { display: none; text-align: center; }
+
+    .section-label { font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--p1); margin-bottom: 16px; font-family: 'Fira Code', monospace; }
+    .card h1 { font-size: 38px; font-weight: 800; line-height: 1.1; margin-bottom: 12px; }
+    .card-sub { font-size: 15px; color: var(--muted); line-height: 1.6; margin-bottom: 36px; }
+
+    /* ── Social proof ─────────────────────────────────────────────── */
+    .social-proof { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+    .avatars { display: flex; }
+    .avatar { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--surface); margin-right: -8px; font-size: 13px; display: flex; align-items: center; justify-content: center; background: var(--surface2); }
+    .social-text { font-size: 13px; color: var(--muted); }
+    .social-text strong { color: var(--text); }
+
+    /* ── Form ─────────────────────────────────────────────────────── */
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 7px; letter-spacing: 0.5px; font-family: 'Fira Code', monospace; text-transform: uppercase; }
+    .field input, .field select { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; font-size: 14px; color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; transition: border-color 0.2s, box-shadow 0.2s; outline: none; appearance: none; }
+    .field input::placeholder { color: var(--muted); opacity: 0.6; }
+    .field input:focus, .field select:focus { border-color: var(--p1); box-shadow: 0 0 0 3px rgba(255,60,172,0.08); }
+    .field select { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238888BB' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; }
+    .field select option { background: var(--surface2); }
+
+    .submit-btn { width: 100%; margin-top: 8px; padding: 15px; font-size: 15px; border-radius: 12px; }
+
+    .fine-print { text-align: center; margin-top: 14px; font-size: 12px; color: var(--muted); }
+
+    /* ── Success ─────────────────────────────────────────────────── */
+    .success-icon { width: 64px; height: 64px; border-radius: 50%; background: rgba(5,240,160,0.1); border: 1px solid rgba(5,240,160,0.25); display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 24px; animation: pop-in 0.5s cubic-bezier(0.34,1.56,0.64,1) both; }
+    @keyframes pop-in { from{transform:scale(0.5);opacity:0} to{transform:scale(1);opacity:1} }
+    #success-state h2 { font-size: 32px; font-weight: 800; margin-bottom: 12px; }
+    #success-state p { font-size: 15px; color: var(--muted); line-height: 1.6; margin-bottom: 28px; }
+    .position-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,60,172,0.08); border: 1px solid rgba(255,60,172,0.2); border-radius: 50px; padding: 8px 20px; font-size: 14px; color: var(--p1); font-weight: 600; margin-bottom: 28px; font-family: 'Fira Code', monospace; }
+    .share-row { display: flex; gap: 10px; justify-content: center; }
+    .share-btn { padding: 10px 20px; border-radius: 50px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--muted); transition: all 0.2s; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .share-btn:hover { border-color: var(--p1); color: var(--p1); }
+
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .orb1 { width: 400px; height: 400px; }
+      .orb2 { width: 300px; height: 300px; }
+      .orb3 { width: 200px; height: 200px; }
+    }
+
+    @media (max-width: 600px) {
+      nav { padding: 14px 20px; }
+      .nav-links { display: none; }
+      .page-wrap { padding: 40px 16px; align-items: flex-start; padding-top: 48px; }
+      .card { padding: 32px 20px; border-radius: 16px; }
+      .card h1 { font-size: 28px; }
+      .card-sub { font-size: 14px; margin-bottom: 24px; }
+      .social-proof { margin-bottom: 20px; }
+      .field input, .field select { padding: 11px 14px; }
+      .submit-btn { padding: 13px; font-size: 14px; }
+      #success-state h2 { font-size: 26px; }
+      .share-row { flex-direction: column; align-items: center; }
+      .share-btn { width: 100%; max-width: 240px; }
+    }
+
+    @media (max-width: 380px) {
+      .card h1 { font-size: 24px; }
+      .social-text { font-size: 12px; }
+    }
+  </style>
+
+  <!-- Nav -->
+  <nav>
+    <a href="/" class="nav-logo">
+      <span class="spark">✦</span>
+      <span class="grad-text">FlowMind AI</span>
+    </a>
+    <div class="nav-links">
+      <a href="/features">Features</a>
+      <a href="/how-it-works">How it works</a>
+      <a href="/#pricing-s">Pricing</a>
+      <a href="/waitlist" class="active">Join waitlist</a>
+    </div>
+  </nav>
+
+  <div class="page-wrap">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+
+    <div class="card">
+      <!-- Form state -->
+      <div id="form-state">
+        <div class="section-label">Early access</div>
+        <h1>Join the<br /><span class="grad-text">waitlist</span></h1>
+        <p class="card-sub">Be among the first teams to ship faster with AI-driven project management. Limited spots available.</p>
+
+        <div class="social-proof">
+          <div class="avatars">
+            <div class="avatar">👩‍💻</div>
+            <div class="avatar">👨‍💻</div>
+            <div class="avatar">🧑‍💻</div>
+            <div class="avatar">👩‍💼</div>
+          </div>
+          <span class="social-text"><strong>200+ teams</strong> already on the list</span>
+        </div>
+
+        <form id="waitlist-form" onsubmit="handleSubmit(event)" novalidate>
+          <div class="field">
+            <label>Full name</label>
+            <input type="text" id="f-name" placeholder="Sarah Kim" required />
+          </div>
+          <div class="field">
+            <label>Work email</label>
+            <input type="email" id="f-email" placeholder="sarah@company.com" required />
+          </div>
+          <div class="field">
+            <label>Company</label>
+            <input type="text" id="f-company" placeholder="Acme Inc." />
+          </div>
+          <div class="field">
+            <label>Team size</label>
+            <select id="f-size">
+              <option value="" disabled selected>Select team size</option>
+              <option>1–5 engineers</option>
+              <option>6–15 engineers</option>
+              <option>16–50 engineers</option>
+              <option>50+ engineers</option>
+            </select>
+          </div>
+          <button type="submit" class="grad-btn submit-btn"><span>Request early access →</span></button>
+        </form>
+        <p class="fine-print">No credit card required. We'll email you when your spot is ready.</p>
+      </div>
+
+      <!-- Success state -->
+      <div id="success-state">
+        <div class="success-icon">✦</div>
+        <h2>You're on the list<span class="grad-text">!</span></h2>
+        <p>We'll reach out when your spot is ready. In the meantime, tell your team.</p>
+        <div class="position-badge">
+          <span>#</span><span id="position-num">247</span><span>in queue</span>
+        </div>
+        <div class="share-row">
+          <button class="share-btn" onclick="copyLink()">Copy invite link</button>
+          <button class="share-btn" onclick="window.open('https://twitter.com/intent/tweet?text=Just+joined+the+waitlist+for+%40FlowMindAI+%E2%80%94+AI-powered+PM+for+engineering+teams.+%E2%9C%A6','_blank')">Share on X</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function handleSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('f-name').value.trim();
+      const email = document.getElementById('f-email').value.trim();
+      if (!name || !email) {
+        // Shake the empty fields
+        [['f-name', name], ['f-email', email]].forEach(([id, val]) => {
+          if (!val) {
+            const el = document.getElementById(id);
+            el.style.borderColor = 'var(--p1)';
+            el.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(-4px)'},{transform:'translateX(0)'}], {duration:300});
+          }
+        });
+        return;
+      }
+      // Show success
+      const formState = document.getElementById('form-state');
+      const successState = document.getElementById('success-state');
+      document.getElementById('position-num').textContent = String(Math.floor(Math.random() * 60) + 220);
+      formState.style.opacity = '0';
+      setTimeout(() => {
+        formState.style.display = 'none';
+        successState.style.display = 'block';
+        successState.style.opacity = '0';
+        requestAnimationFrame(() => { successState.style.opacity = '1'; });
+      }, 300);
+    }
+
+    function copyLink() {
+      navigator.clipboard.writeText('https://flowmind.ai/waitlist').then(() => {
+        const btn = event.target;
+        btn.textContent = 'Copied!';
+        btn.style.borderColor = 'var(--teal)';
+        btn.style.color = 'var(--teal)';
+        setTimeout(() => { btn.textContent = 'Copy invite link'; btn.style.borderColor = ''; btn.style.color = ''; }, 2000);
+      });
+    }
+  </script>
+</Layout>

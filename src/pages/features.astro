@@ -234,6 +234,70 @@ import Layout from '../layouts/Layout.astro';
     /* ── Toast ──────────────────────────────────────────────────── */
     .toast { position: fixed; top: 24px; right: 24px; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 14px 20px; font-size: 14px; z-index: 999; transform: translateX(120%); transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1); max-width: 280px; }
     .toast.show { transform: translateX(0); }
+
+    /* ── Responsive ─────────────────────────────────────────────── */
+    @media (max-width: 1024px) {
+      nav { padding: 16px 32px; }
+      .page-hero { padding: 60px 32px 48px; }
+      .page-hero h1 { font-size: 52px; }
+      .feature-row { padding: 60px 32px; gap: 48px; }
+      .stats-strip { padding: 40px 32px; }
+      .all-features { padding: 80px 32px; }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .integrations-grid { grid-template-columns: repeat(3, 1fr); }
+      .automation-section { padding: 80px 32px; }
+      .automation-grid { gap: 40px; }
+      .compare-section { padding: 80px 32px; }
+      .cta-section { padding: 80px 32px; }
+      footer { padding: 32px 32px; }
+    }
+
+    @media (max-width: 900px) {
+      .feature-row { grid-template-columns: 1fr; gap: 36px; padding: 48px 24px; }
+      .feature-row:nth-child(even) .feature-copy { order: 1; }
+      .feature-row:nth-child(even) .feature-panel { order: 2; }
+      .feature-copy { max-width: 100%; }
+      .feature-copy h2 { font-size: 30px; }
+      .stats-strip { grid-template-columns: repeat(2, 1fr); padding: 32px 24px; }
+      .stat-val { font-size: 36px; }
+      .automation-grid { grid-template-columns: 1fr; gap: 32px; }
+      .all-features { padding: 60px 24px; }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .integrations-grid { grid-template-columns: repeat(2, 1fr); }
+      .compare-section { padding: 60px 24px; }
+      .compare-inner { overflow-x: auto; }
+      .compare-table { min-width: 560px; }
+      .cta-section { padding: 60px 24px; }
+      .cta-box { padding: 48px 28px; }
+      .cta-box h2 { font-size: 34px; }
+      footer { padding: 32px 24px; flex-direction: column; gap: 20px; text-align: center; }
+      .footer-links { flex-wrap: wrap; justify-content: center; }
+      .nav-links { display: none; }
+      nav { padding: 14px 24px; }
+      .page-hero { padding: 56px 24px 40px; }
+      .page-hero h1 { font-size: 40px; }
+    }
+
+    @media (max-width: 600px) {
+      .page-hero h1 { font-size: 32px; }
+      .page-hero p { font-size: 15px; }
+      .section-title { font-size: 28px; }
+      .stats-strip { grid-template-columns: 1fr 1fr; gap: 1px; }
+      .stat-val { font-size: 30px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .integrations-grid { grid-template-columns: repeat(2, 1fr); }
+      .feature-bullets li { font-size: 13px; }
+      .cta-box { padding: 36px 20px; }
+      .cta-box h2 { font-size: 28px; }
+      .cta-btns { flex-direction: column; align-items: center; gap: 12px; }
+      .cta-btns .grad-btn, .cta-btns .ghost-btn { width: 100%; max-width: 320px; }
+      .nav-actions .nav-signin { display: none; }
+    }
+
+    @media (max-width: 400px) {
+      .integrations-grid { grid-template-columns: 1fr; }
+      .stats-strip { grid-template-columns: 1fr; }
+    }
   </style>
 
   <!-- Toast -->
@@ -249,7 +313,7 @@ import Layout from '../layouts/Layout.astro';
       <a href="/features" class="active">Features</a>
       <a href="/#how-s">How it works</a>
       <a href="/#pricing-s">Pricing</a>
-      <a href="/#auth-s">Login</a>
+      <a href="/waitlist">Join waitlist</a>
     </div>
     <div class="nav-actions">
       <a class="nav-signin" href="/#auth-s">Sign in</a>
@@ -314,7 +378,7 @@ import Layout from '../layouts/Layout.astro';
         <li><span class="bullet-icon"></span>Generates product goals and success metrics automatically</li>
         <li><span class="bullet-icon"></span>Breaks features into epics, stories, and executable tasks</li>
         <li><span class="bullet-icon"></span>Resolves task dependencies and flags blockers upfront</li>
-        <li><span class="bullet-icon"></span>Populates your first 3 sprints within 60 seconds</li>
+        <li><span class="bullet-icon"></span>Populates your first 3 sprints within 120 seconds</li>
       </ul>
       <div class="feature-ai-tag"><span class="spark" style="font-size:12px">✦</span> AI-powered — Claude-backed reasoning</div>
     </div>
@@ -598,7 +662,7 @@ import Layout from '../layouts/Layout.astro';
       <div class="feature-card" data-cat="ai planning">
         <div class="feature-icon" style="background:rgba(255,60,172,0.12)">⚡</div>
         <h3>Prompt to Project</h3>
-        <p>Full project structure from a single paragraph. Goals, features, tasks, and sprints in under 60 seconds.</p>
+        <p>Full project structure from a single paragraph. Goals, features, tasks, and sprints in under 120 seconds.</p>
         <div class="feature-ai-tag"><span class="spark" style="font-size:11px">✦</span> AI-powered</div>
       </div>
       <div class="feature-card" data-cat="ai planning">
@@ -805,7 +869,7 @@ import Layout from '../layouts/Layout.astro';
   <section class="cta-section scroll-section">
     <div class="cta-box">
       <h2>See it work on<br /><span class="grad-text">your real project</span></h2>
-      <p>Paste your PRD or describe your product. FlowMind structures your entire project in under 60 seconds — no setup, no migration, no card required.</p>
+      <p>Paste your PRD or describe your product. FlowMind structures your entire project in under 120 seconds — no setup, no migration, no card required.</p>
       <div class="cta-btns">
         <button class="grad-btn" onclick="showToast('✦ Starting your free trial...')"><span>Start free — no card needed</span></button>
         <button class="ghost-btn" onclick="showToast('📅 Demo booking coming soon!')">Book a demo</button>
