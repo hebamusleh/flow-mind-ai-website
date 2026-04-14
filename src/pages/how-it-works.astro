@@ -1,0 +1,595 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout>
+  <style is:global>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #070714;
+      --surface: #0E0E1F;
+      --surface2: #14142A;
+      --border: #1E1E3F;
+      --p1: #FF3CAC;
+      --p2: #784BA0;
+      --p3: #2B86C5;
+      --teal: #05F0A0;
+      --warn: #FFB830;
+      --text: #EEEEFF;
+      --muted: #8888BB;
+      --grad: linear-gradient(135deg, #FF3CAC, #784BA0, #2B86C5);
+      --grad2: linear-gradient(90deg, #FF3CAC, #784BA0, #2B86C5);
+    }
+
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+    .grad-text { background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .grad-btn { background: var(--grad); border: none; color: #fff; padding: 14px 32px; border-radius: 50px; font-size: 15px; font-weight: 600; cursor: pointer; position: relative; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
+    .grad-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #2B86C5, #784BA0, #FF3CAC); opacity: 0; transition: opacity 0.3s; }
+    .grad-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,60,172,0.35); }
+    .grad-btn:hover::after { opacity: 1; }
+    .grad-btn span { position: relative; z-index: 1; }
+    .ghost-btn { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 14px 32px; border-radius: 50px; font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+    .ghost-btn:hover { border-color: var(--p1); color: var(--p1); }
+
+    /* ── Nav ─────────────────────────────────────────────────────── */
+    nav { display: flex; align-items: center; justify-content: space-between; padding: 20px 60px; position: sticky; top: 0; z-index: 100; background: rgba(7,7,20,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .nav-logo { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; text-decoration: none; }
+    .spark { font-size: 20px; animation: spin-pulse 3s infinite; display: inline-block; }
+    @keyframes spin-pulse { 0%,100%{transform:rotate(0deg) scale(1);opacity:1} 50%{transform:rotate(180deg) scale(1.2);opacity:0.7} }
+    .nav-links { display: flex; gap: 36px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s; cursor: pointer; }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); }
+    .nav-actions { display: flex; gap: 12px; align-items: center; }
+    .nav-signin { color: var(--muted); font-size: 14px; cursor: pointer; transition: color 0.2s; text-decoration: none; }
+    .nav-signin:hover { color: var(--text); }
+
+    /* ── Page hero ───────────────────────────────────────────────── */
+    .page-hero { text-align: center; padding: 80px 60px 60px; position: relative; overflow: hidden; }
+    .page-hero-bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.12; }
+    .orb1 { width: 600px; height: 600px; background: var(--p1); top: -200px; left: -150px; animation: float1 9s ease-in-out infinite; }
+    .orb2 { width: 400px; height: 400px; background: var(--p3); top: -100px; right: -100px; animation: float1 7s ease-in-out infinite reverse; }
+    @keyframes float1 { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-24px)} }
+    .section-label { font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--p1); margin-bottom: 16px; font-family: 'Fira Code', monospace; }
+    .page-hero h1 { font-size: 64px; font-weight: 800; line-height: 1.08; margin-bottom: 20px; }
+    .page-hero p { font-size: 19px; color: var(--muted); max-width: 560px; margin: 0 auto; line-height: 1.6; }
+
+    /* ── Steps ───────────────────────────────────────────────────── */
+    .steps-wrapper { padding: 80px 60px; max-width: 1200px; margin: 0 auto; }
+
+    .step-block { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; padding: 64px 0; border-top: 1px solid var(--border); opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .step-block.visible { opacity: 1; transform: translateY(0); }
+    .step-block:nth-child(even) .step-text { order: 2; }
+    .step-block:nth-child(even) .step-visual { order: 1; }
+
+    .step-eyebrow { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .step-num { font-family: 'Fira Code', monospace; font-size: 11px; font-weight: 600; color: var(--p1); background: rgba(255,60,172,0.08); border: 1px solid rgba(255,60,172,0.2); border-radius: 50px; padding: 4px 12px; letter-spacing: 1px; }
+    .step-time { font-family: 'Fira Code', monospace; font-size: 11px; color: var(--teal); }
+    .step-text h2 { font-size: 36px; font-weight: 800; line-height: 1.15; margin-bottom: 16px; }
+    .step-text p { font-size: 15px; color: var(--muted); line-height: 1.75; margin-bottom: 20px; }
+    .step-bullets { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .step-bullets li { font-size: 14px; color: var(--muted); display: flex; align-items: flex-start; gap: 10px; }
+    .step-bullets li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); flex-shrink: 0; margin-top: 5px; }
+
+    /* ── Step visuals ────────────────────────────────────────────── */
+    .step-visual { position: relative; }
+    .mock-window { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,0.5); }
+    .mock-topbar { background: var(--surface2); border-bottom: 1px solid var(--border); padding: 10px 16px; display: flex; align-items: center; gap: 8px; }
+    .mock-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .mock-title { font-family: 'Fira Code', monospace; font-size: 11px; color: var(--muted); margin-left: 8px; }
+    .mock-body { padding: 20px; }
+
+    /* Step 1 – Prompt input */
+    .prompt-area { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+    .prompt-label { font-family: 'Fira Code', monospace; font-size: 10px; color: var(--p1); margin-bottom: 10px; letter-spacing: 1px; }
+    .prompt-cursor-line { font-size: 14px; color: var(--text); line-height: 1.7; min-height: 80px; }
+    .cursor { display: inline-block; width: 2px; height: 16px; background: var(--p1); margin-left: 2px; animation: blink 1s step-end infinite; vertical-align: middle; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+    .prompt-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .prompt-tag { font-size: 11px; font-family: 'Fira Code', monospace; padding: 4px 10px; border-radius: 4px; }
+    .tag-blue { background: rgba(43,134,197,0.12); color: var(--p3); border: 1px solid rgba(43,134,197,0.2); }
+    .tag-pink { background: rgba(255,60,172,0.1); color: var(--p1); border: 1px solid rgba(255,60,172,0.2); }
+    .tag-teal { background: rgba(5,240,160,0.08); color: var(--teal); border: 1px solid rgba(5,240,160,0.15); }
+    .prompt-send { width: 100%; padding: 11px; background: var(--grad); border: none; border-radius: 8px; color: #fff; font-weight: 600; font-size: 13px; cursor: pointer; margin-top: 12px; transition: opacity 0.2s; }
+    .prompt-send:hover { opacity: 0.85; }
+
+    /* Step 2 – Sprint breakdown */
+    .sprint-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .sprint-title { font-size: 13px; font-weight: 600; }
+    .sprint-badge { font-family: 'Fira Code', monospace; font-size: 10px; color: var(--teal); background: rgba(5,240,160,0.08); border: 1px solid rgba(5,240,160,0.15); border-radius: 4px; padding: 3px 8px; }
+    .sprint-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; font-size: 12px; transition: border-color 0.2s; }
+    .sprint-row:hover { border-color: var(--p2); }
+    .sprint-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .sprint-label { flex: 1; color: var(--text); }
+    .sprint-pts { font-family: 'Fira Code', monospace; font-size: 10px; color: var(--muted); }
+    .sprint-bar-wrap { margin-top: 14px; }
+    .sprint-bar-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 6px; font-family: 'Fira Code', monospace; }
+    .sprint-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+    .sprint-bar-fill { height: 100%; background: var(--grad2); border-radius: 2px; animation: grow-bar 1.8s cubic-bezier(0.4,0,0.2,1) both; }
+    @keyframes grow-bar { from{width:0} }
+
+    /* Step 3 – Automation toggles */
+    .toggle-section-title { font-family: 'Fira Code', monospace; font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; }
+    .toggle-info { display: flex; flex-direction: column; gap: 2px; }
+    .toggle-name { font-size: 13px; font-weight: 500; }
+    .toggle-desc { font-size: 11px; color: var(--muted); }
+    .toggle-ctrl { display: flex; gap: 4px; }
+    .toggle-opt { padding: 4px 10px; border-radius: 50px; font-size: 10px; font-family: 'Fira Code', monospace; font-weight: 600; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; transition: all 0.2s; }
+    .toggle-opt.sel-auto { background: rgba(5,240,160,0.12); color: var(--teal); border-color: rgba(5,240,160,0.3); }
+    .toggle-opt.sel-notify { background: rgba(255,184,48,0.1); color: var(--warn); border-color: rgba(255,184,48,0.25); }
+    .toggle-opt.sel-confirm { background: rgba(255,60,172,0.1); color: var(--p1); border-color: rgba(255,60,172,0.25); }
+
+    /* Step 4 – Activity feed */
+    .feed-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .feed-live { display: flex; align-items: center; gap: 6px; font-family: 'Fira Code', monospace; font-size: 10px; color: var(--teal); }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); animation: pulse-live 1.5s ease-in-out infinite; }
+    @keyframes pulse-live { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(1.4)} }
+    .feed-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 12px; animation: feed-in 0.4s ease both; }
+    .feed-item:last-child { border-bottom: none; }
+    @keyframes feed-in { from{opacity:0;transform:translateX(-8px)} to{opacity:1;transform:translateX(0)} }
+    .feed-icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+    .feed-content { flex: 1; }
+    .feed-action { font-weight: 600; color: var(--text); margin-bottom: 2px; }
+    .feed-meta { color: var(--muted); font-family: 'Fira Code', monospace; font-size: 10px; }
+    .feed-time { font-family: 'Fira Code', monospace; font-size: 10px; color: var(--muted); flex-shrink: 0; }
+    .feed-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 14px; }
+    .feed-stat { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; }
+    .feed-stat-val { font-size: 20px; font-weight: 700; }
+    .feed-stat-lbl { font-family: 'Fira Code', monospace; font-size: 9px; color: var(--muted); margin-top: 2px; }
+
+    /* ── Comparison table ────────────────────────────────────────── */
+    .compare-section { padding: 80px 60px; background: var(--surface); }
+    .compare-inner { max-width: 900px; margin: 0 auto; }
+    .compare-header { text-align: center; margin-bottom: 48px; }
+    .compare-header h2 { font-size: 42px; font-weight: 800; margin-bottom: 12px; }
+    .compare-header p { color: var(--muted); font-size: 16px; }
+    .compare-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    .compare-table thead th { font-family: 'Fira Code', monospace; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; padding: 14px 20px; text-align: left; border-bottom: 1px solid var(--border); }
+    .compare-table thead th:first-child { width: 35%; }
+    .th-traditional { color: var(--muted); }
+    .th-flowmind { color: var(--p1); }
+    .compare-table tbody tr { transition: background 0.15s; }
+    .compare-table tbody tr:hover td { background: var(--surface2); }
+    .compare-table tbody td { padding: 14px 20px; font-size: 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .compare-table tbody td:first-child { color: var(--muted); font-weight: 500; }
+    .td-bad { color: var(--muted); }
+    .td-good { color: var(--teal); font-weight: 600; }
+    .td-good .spark-small { font-size: 12px; margin-right: 4px; }
+    .compare-table tbody tr:last-child td { border-bottom: none; }
+
+    /* ── CTA ─────────────────────────────────────────────────────── */
+    .cta-section { background: var(--bg); text-align: center; padding: 100px 60px; }
+    .cta-box { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 80px 60px; max-width: 700px; margin: 0 auto; position: relative; overflow: hidden; }
+    .cta-box::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,60,172,0.06), rgba(43,134,197,0.06)); pointer-events: none; }
+    .cta-box h2 { font-size: 48px; font-weight: 800; margin-bottom: 20px; line-height: 1.1; }
+    .cta-box p { font-size: 17px; color: var(--muted); margin-bottom: 36px; }
+    .cta-btns { display: flex; gap: 16px; justify-content: center; }
+
+    /* ── Footer ──────────────────────────────────────────────────── */
+    footer { background: var(--surface); border-top: 1px solid var(--border); padding: 40px 60px; display: flex; align-items: center; justify-content: space-between; }
+    .footer-logo { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { color: var(--muted); font-size: 13px; text-decoration: none; cursor: pointer; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--text); }
+    .footer-copy { color: var(--muted); font-size: 13px; }
+
+    /* ── Toast ───────────────────────────────────────────────────── */
+    .toast { position: fixed; top: 24px; right: 24px; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 14px 20px; font-size: 14px; z-index: 999; transform: translateX(120%); transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1); max-width: 280px; }
+    .toast.show { transform: translateX(0); }
+
+    /* ── Scroll reveal ───────────────────────────────────────────── */
+    .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      .step-block { grid-template-columns: 1fr; gap: 36px; }
+      .step-block:nth-child(even) .step-text, .step-block:nth-child(even) .step-visual { order: unset; }
+      nav { padding: 16px 24px; }
+      .page-hero { padding: 60px 24px 40px; }
+      .page-hero h1 { font-size: 42px; }
+      .steps-wrapper { padding: 40px 24px; }
+      .compare-section { padding: 60px 24px; }
+      .cta-section { padding: 60px 24px; }
+      .cta-box { padding: 48px 28px; }
+      .cta-box h2 { font-size: 34px; }
+      footer { padding: 32px 24px; flex-direction: column; gap: 20px; text-align: center; }
+      .nav-links { display: none; }
+    }
+  </style>
+
+  <div class="toast" id="toast"><span id="toast-msg"></span></div>
+
+  <!-- Nav -->
+  <nav>
+    <a href="/" class="nav-logo">
+      <span class="spark">✦</span>
+      <span class="grad-text">FlowMind AI</span>
+    </a>
+    <div class="nav-links">
+      <a href="/features">Features</a>
+      <a href="/how-it-works" class="active" style="color:var(--text)">How it works</a>
+      <a href="/#pricing-s">Pricing</a>
+      <a href="/#auth-s">Login</a>
+    </div>
+    <div class="nav-actions">
+      <a href="/#auth-s" class="nav-signin">Sign in</a>
+      <button class="grad-btn" onclick="window.location.href='/#auth-s'"><span>Start free →</span></button>
+    </div>
+  </nav>
+
+  <!-- Page hero -->
+  <div class="page-hero">
+    <div class="page-hero-bg">
+      <div class="orb orb1"></div>
+      <div class="orb orb2"></div>
+    </div>
+    <div class="section-label">How it works</div>
+    <h1>From prompt to shipping<br /><span class="grad-text">in under 60 seconds</span></h1>
+    <p>No setup. No templates. Just describe your product and let FlowMind do the rest.</p>
+  </div>
+
+  <!-- Steps -->
+  <div class="steps-wrapper">
+
+    <!-- Step 1 -->
+    <div class="step-block" id="step1">
+      <div class="step-text">
+        <div class="step-eyebrow">
+          <span class="step-num">STEP 01</span>
+          <span class="step-time">~30 seconds</span>
+        </div>
+        <h2>Describe what<br /><span class="grad-text">you're building</span></h2>
+        <p>Write one paragraph about your product, team size, and timeline. No forms, no configuration wizards — just plain English. FlowMind extracts goals, constraints, and priorities automatically.</p>
+        <ul class="step-bullets">
+          <li>Paste a PRD, or type freeform — both work equally well</li>
+          <li>FlowMind infers team structure and velocity from your description</li>
+          <li>Detected context is shown as editable tags before generation</li>
+        </ul>
+      </div>
+      <div class="step-visual">
+        <div class="mock-window">
+          <div class="mock-topbar">
+            <div class="mock-dot" style="background:#ff5f57"></div>
+            <div class="mock-dot" style="background:#febc2e"></div>
+            <div class="mock-dot" style="background:#28c840"></div>
+            <span class="mock-title">flowmind.ai / new-project</span>
+          </div>
+          <div class="mock-body">
+            <div class="prompt-area">
+              <div class="prompt-label">→ DESCRIBE YOUR PRODUCT</div>
+              <div class="prompt-cursor-line" id="typed-text"></div>
+            </div>
+            <div class="prompt-tags" id="prompt-tags" style="opacity:0;transition:opacity 0.5s">
+              <span class="prompt-tag tag-blue">team: 6 engineers</span>
+              <span class="prompt-tag tag-pink">timeline: 12 weeks</span>
+              <span class="prompt-tag tag-teal">type: SaaS</span>
+              <span class="prompt-tag tag-blue">stack: detected</span>
+            </div>
+            <button class="prompt-send" id="prompt-send-btn" style="opacity:0;transition:opacity 0.5s">✦ Generate project structure →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step-block" id="step2">
+      <div class="step-text">
+        <div class="step-eyebrow">
+          <span class="step-num">STEP 02</span>
+          <span class="step-time">~20 seconds</span>
+        </div>
+        <h2>AI generates<br /><span class="grad-text">your full project</span></h2>
+        <p>FlowMind decomposes your product into epics, stories, and tasks. It estimates effort, resolves dependencies, and populates your first 3 sprints — all within 60 seconds of hitting generate.</p>
+        <ul class="step-bullets">
+          <li>Tasks auto-sized to your team's capacity and experience level</li>
+          <li>Dependencies mapped and sequenced to prevent blockers</li>
+          <li>Acceptance criteria written for every task</li>
+        </ul>
+      </div>
+      <div class="step-visual">
+        <div class="mock-window">
+          <div class="mock-topbar">
+            <div class="mock-dot" style="background:#ff5f57"></div>
+            <div class="mock-dot" style="background:#febc2e"></div>
+            <div class="mock-dot" style="background:#28c840"></div>
+            <span class="mock-title">flowmind.ai / acme / sprint-1</span>
+          </div>
+          <div class="mock-body">
+            <div class="sprint-header">
+              <span class="sprint-title">Sprint 1 — Auth &amp; Core</span>
+              <span class="sprint-badge">✦ AI generated</span>
+            </div>
+            <div class="sprint-row"><div class="sprint-dot" style="background:var(--p1)"></div><span class="sprint-label">User authentication flow</span><span class="sprint-pts">8 pts</span></div>
+            <div class="sprint-row"><div class="sprint-dot" style="background:var(--p3)"></div><span class="sprint-label">OAuth2 Google + GitHub</span><span class="sprint-pts">5 pts</span></div>
+            <div class="sprint-row"><div class="sprint-dot" style="background:var(--teal)"></div><span class="sprint-label">Session management</span><span class="sprint-pts">3 pts</span></div>
+            <div class="sprint-row"><div class="sprint-dot" style="background:var(--p2)"></div><span class="sprint-label">DB schema + migrations</span><span class="sprint-pts">5 pts</span></div>
+            <div class="sprint-row"><div class="sprint-dot" style="background:var(--warn)"></div><span class="sprint-label">API rate limiting</span><span class="sprint-pts">3 pts</span></div>
+            <div class="sprint-bar-wrap">
+              <div class="sprint-bar-label"><span>Capacity</span><span>24 / 40 pts</span></div>
+              <div class="sprint-bar"><div class="sprint-bar-fill" style="width:60%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step-block" id="step3">
+      <div class="step-text">
+        <div class="step-eyebrow">
+          <span class="step-num">STEP 03</span>
+          <span class="step-time">Set once, adjust anytime</span>
+        </div>
+        <h2>Configure your<br /><span class="grad-text">automation level</span></h2>
+        <p>Decide which AI actions run automatically, which notify you, and which require explicit approval. Every team has a different trust threshold — the system adapts to yours.</p>
+        <ul class="step-bullets">
+          <li>Per-module controls — set auth decisions to Confirm while standups run Auto</li>
+          <li>Escalation rules: anything affecting deadline auto-notifies the team lead</li>
+          <li>All AI reasoning is shown before any approval prompt</li>
+        </ul>
+      </div>
+      <div class="step-visual">
+        <div class="mock-window">
+          <div class="mock-topbar">
+            <div class="mock-dot" style="background:#ff5f57"></div>
+            <div class="mock-dot" style="background:#febc2e"></div>
+            <div class="mock-dot" style="background:#28c840"></div>
+            <span class="mock-title">flowmind.ai / settings / automation</span>
+          </div>
+          <div class="mock-body">
+            <div class="toggle-section-title">AUTOMATION CONTROLS</div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <span class="toggle-name">Sprint planning</span>
+                <span class="toggle-desc">Auto-generate sprints on scope change</span>
+              </div>
+              <div class="toggle-ctrl">
+                <button class="toggle-opt sel-auto" onclick="selectToggle(this,'auto')">Auto</button>
+                <button class="toggle-opt" onclick="selectToggle(this,'notify')">Notify</button>
+                <button class="toggle-opt" onclick="selectToggle(this,'confirm')">Confirm</button>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <span class="toggle-name">Task creation</span>
+                <span class="toggle-desc">Create tasks from new requirements</span>
+              </div>
+              <div class="toggle-ctrl">
+                <button class="toggle-opt" onclick="selectToggle(this,'auto')">Auto</button>
+                <button class="toggle-opt sel-notify" onclick="selectToggle(this,'notify')">Notify</button>
+                <button class="toggle-opt" onclick="selectToggle(this,'confirm')">Confirm</button>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <span class="toggle-name">Deadline changes</span>
+                <span class="toggle-desc">Adjust milestones based on velocity</span>
+              </div>
+              <div class="toggle-ctrl">
+                <button class="toggle-opt" onclick="selectToggle(this,'auto')">Auto</button>
+                <button class="toggle-opt" onclick="selectToggle(this,'notify')">Notify</button>
+                <button class="toggle-opt sel-confirm" onclick="selectToggle(this,'confirm')">Confirm</button>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <span class="toggle-name">Daily standups</span>
+                <span class="toggle-desc">Generate and send morning digest</span>
+              </div>
+              <div class="toggle-ctrl">
+                <button class="toggle-opt sel-auto" onclick="selectToggle(this,'auto')">Auto</button>
+                <button class="toggle-opt" onclick="selectToggle(this,'notify')">Notify</button>
+                <button class="toggle-opt" onclick="selectToggle(this,'confirm')">Confirm</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="step-block" id="step4">
+      <div class="step-text">
+        <div class="step-eyebrow">
+          <span class="step-num">STEP 04</span>
+          <span class="step-time">Continuous</span>
+        </div>
+        <h2>Ship. The AI<br /><span class="grad-text">handles the rest.</span></h2>
+        <p>FlowMind monitors your project continuously. When requirements change it analyzes impact. When sprints end it generates reports. When developers have questions it answers with full context.</p>
+        <ul class="step-bullets">
+          <li>Impact analysis runs within seconds of any requirement edit</li>
+          <li>Sprint retrospectives auto-generated with velocity trends</li>
+          <li>Developer Q&amp;A answers with full project history as context</li>
+        </ul>
+      </div>
+      <div class="step-visual">
+        <div class="mock-window">
+          <div class="mock-topbar">
+            <div class="mock-dot" style="background:#ff5f57"></div>
+            <div class="mock-dot" style="background:#febc2e"></div>
+            <div class="mock-dot" style="background:#28c840"></div>
+            <span class="mock-title">flowmind.ai / acme / activity</span>
+          </div>
+          <div class="mock-body">
+            <div class="feed-header">
+              <span style="font-size:13px;font-weight:600">AI Activity</span>
+              <span class="feed-live"><span class="live-dot"></span>Live</span>
+            </div>
+            <div class="feed-item" style="animation-delay:0s">
+              <div class="feed-icon" style="background:rgba(5,240,160,0.1)">📋</div>
+              <div class="feed-content">
+                <div class="feed-action">Standup report sent</div>
+                <div class="feed-meta">8 tasks updated · 2 blockers flagged</div>
+              </div>
+              <div class="feed-time">2m ago</div>
+            </div>
+            <div class="feed-item" style="animation-delay:0.1s">
+              <div class="feed-icon" style="background:rgba(255,60,172,0.1)">⚡</div>
+              <div class="feed-content">
+                <div class="feed-action">Sprint re-planned</div>
+                <div class="feed-meta">Auth scope changed → 3 tasks moved</div>
+              </div>
+              <div class="feed-time">14m ago</div>
+            </div>
+            <div class="feed-item" style="animation-delay:0.2s">
+              <div class="feed-icon" style="background:rgba(43,134,197,0.1)">🔍</div>
+              <div class="feed-content">
+                <div class="feed-action">Impact analysis complete</div>
+                <div class="feed-meta">Rate limiting req → affects sprint 2 deadline</div>
+              </div>
+              <div class="feed-time">1h ago</div>
+            </div>
+            <div class="feed-stats">
+              <div class="feed-stat">
+                <div class="feed-stat-val grad-text">94%</div>
+                <div class="feed-stat-lbl">on track</div>
+              </div>
+              <div class="feed-stat">
+                <div class="feed-stat-val" style="color:var(--teal)">12</div>
+                <div class="feed-stat-lbl">ai actions</div>
+              </div>
+              <div class="feed-stat">
+                <div class="feed-stat-val" style="color:var(--warn)">2</div>
+                <div class="feed-stat-lbl">need review</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Comparison table -->
+  <div class="compare-section reveal" id="compare">
+    <div class="compare-inner">
+      <div class="compare-header">
+        <div class="section-label">The difference</div>
+        <h2>FlowMind AI <span class="grad-text">vs</span> Traditional PM</h2>
+        <p>How much time does your team actually spend on PM overhead?</p>
+      </div>
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th></th>
+            <th class="th-traditional">Traditional PM</th>
+            <th class="th-flowmind">✦ FlowMind AI</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Project initialization</td>
+            <td class="td-bad">2–3 days of planning</td>
+            <td class="td-good"><span class="spark-small">✦</span>Under 60 seconds</td>
+          </tr>
+          <tr>
+            <td>Sprint planning</td>
+            <td class="td-bad">2–4 hour meeting per sprint</td>
+            <td class="td-good"><span class="spark-small">✦</span>Automatic, instant</td>
+          </tr>
+          <tr>
+            <td>Impact of scope change</td>
+            <td class="td-bad">Manual re-estimation (hours)</td>
+            <td class="td-good"><span class="spark-small">✦</span>Analysis in seconds</td>
+          </tr>
+          <tr>
+            <td>Daily standups</td>
+            <td class="td-bad">30 min meeting every day</td>
+            <td class="td-good"><span class="spark-small">✦</span>Auto-generated digest</td>
+          </tr>
+          <tr>
+            <td>Sprint retrospective</td>
+            <td class="td-bad">1–2 hour facilitated session</td>
+            <td class="td-good"><span class="spark-small">✦</span>Auto-written with data</td>
+          </tr>
+          <tr>
+            <td>Developer Q&amp;A on decisions</td>
+            <td class="td-bad">Hunt down the PM / Slack thread</td>
+            <td class="td-good"><span class="spark-small">✦</span>Instant, full context</td>
+          </tr>
+          <tr>
+            <td>PM overhead per engineer</td>
+            <td class="td-bad">~6 hrs/week</td>
+            <td class="td-good"><span class="spark-small">✦</span>&lt;30 min/week</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <section class="cta-section reveal">
+    <div class="cta-box">
+      <h2>Ready to stop planning<br /><span class="grad-text">and start shipping?</span></h2>
+      <p>Join 200+ engineering teams using FlowMind to cut planning overhead and ship faster.</p>
+      <div class="cta-btns">
+        <button class="grad-btn" onclick="window.location.href='/#auth-s'"><span>Start free — no card needed</span></button>
+        <button class="ghost-btn" onclick="showToast('Book a demo → hello@flowmind.ai')">Book a demo</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-logo"><span class="spark" style="font-size:16px">✦</span><span class="grad-text">FlowMind AI</span></div>
+    <div class="footer-links">
+      <a href="/features">Features</a>
+      <a href="/how-it-works">How it works</a>
+      <a href="/#pricing-s">Pricing</a>
+      <a>Blog</a><a>Privacy</a>
+    </div>
+    <div class="footer-copy">© 2026 FlowMind AI. All rights reserved.</div>
+  </footer>
+
+  <script>
+    // Toast
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    // Toggle buttons (step 3)
+    function selectToggle(btn, mode) {
+      const ctrl = btn.closest('.toggle-ctrl');
+      ctrl.querySelectorAll('.toggle-opt').forEach(b => {
+        b.classList.remove('sel-auto', 'sel-notify', 'sel-confirm');
+      });
+      btn.classList.add('sel-' + mode);
+    }
+
+    // Typewriter (step 1)
+    const fullText = "We're building a B2B SaaS for engineering teams — AI-powered project management. 6 engineers, 12-week MVP timeline, need auth, dashboard, billing, and API layer.";
+    let idx = 0;
+    const el = document.getElementById('typed-text');
+    function type() {
+      if (idx <= fullText.length) {
+        el.innerHTML = fullText.slice(0, idx) + '<span class="cursor"></span>';
+        idx++;
+        setTimeout(type, idx < 40 ? 55 : idx < 100 ? 38 : 28);
+      } else {
+        // Show tags and button after typing
+        document.getElementById('prompt-tags').style.opacity = '1';
+        document.getElementById('prompt-send-btn').style.opacity = '1';
+      }
+    }
+
+    // Intersection observer for scroll reveals
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          // Start typewriter when step 1 is visible
+          if (e.target.id === 'step1' && idx === 0) {
+            setTimeout(type, 400);
+          }
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.step-block, .reveal').forEach(el => observer.observe(el));
+  </script>
+</Layout>

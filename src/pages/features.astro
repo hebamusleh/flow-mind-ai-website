@@ -1,0 +1,884 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout>
+  <style is:global>
+    /* ── Reset & Tokens (shared with index) ─────────────────────── */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #070714;
+      --surface: #0E0E1F;
+      --surface2: #14142A;
+      --border: #1E1E3F;
+      --p1: #FF3CAC;
+      --p2: #784BA0;
+      --p3: #2B86C5;
+      --teal: #05F0A0;
+      --warn: #FFB830;
+      --text: #EEEEFF;
+      --muted: #8888BB;
+      --grad: linear-gradient(135deg, #FF3CAC, #784BA0, #2B86C5);
+      --grad2: linear-gradient(90deg, #FF3CAC, #784BA0, #2B86C5);
+    }
+
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+    /* ── Shared utilities ───────────────────────────────────────── */
+    .grad-text { background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+    .grad-btn { background: var(--grad); border: none; color: #fff; padding: 14px 32px; border-radius: 50px; font-size: 15px; font-weight: 600; cursor: pointer; position: relative; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
+    .grad-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #2B86C5, #784BA0, #FF3CAC); opacity: 0; transition: opacity 0.3s; }
+    .grad-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,60,172,0.35); }
+    .grad-btn:hover::after { opacity: 1; }
+    .grad-btn span { position: relative; z-index: 1; }
+
+    .ghost-btn { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 14px 32px; border-radius: 50px; font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+    .ghost-btn:hover { border-color: var(--p1); color: var(--p1); }
+
+    .spark { font-size: 20px; animation: spin-pulse 3s infinite; display: inline-block; }
+    @keyframes spin-pulse { 0%,100%{transform:rotate(0deg) scale(1);opacity:1} 50%{transform:rotate(180deg) scale(1.2);opacity:0.7} }
+
+    .scroll-section { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .scroll-section.visible { opacity: 1; transform: translateY(0); }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes float { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-20px)} }
+
+    /* ── Nav ────────────────────────────────────────────────────── */
+    nav { display: flex; align-items: center; justify-content: space-between; padding: 20px 60px; position: sticky; top: 0; z-index: 100; background: rgba(7,7,20,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .nav-logo { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; text-decoration: none; color: var(--text); }
+    .nav-links { display: flex; gap: 36px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); }
+    .nav-links a.active { color: var(--p1); }
+    .nav-actions { display: flex; gap: 12px; align-items: center; }
+    .nav-signin { color: var(--muted); font-size: 14px; cursor: pointer; transition: color 0.2s; text-decoration: none; }
+    .nav-signin:hover { color: var(--text); }
+
+    /* ── Page Hero ──────────────────────────────────────────────── */
+    .page-hero { text-align: center; padding: 100px 60px 80px; position: relative; overflow: hidden; }
+    .page-hero-bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.12; animation: float 9s ease-in-out infinite; }
+    .orb1 { width: 600px; height: 600px; background: var(--p2); top: -200px; left: -150px; animation-delay: 0s; }
+    .orb2 { width: 400px; height: 400px; background: var(--p3); top: -100px; right: -100px; animation-delay: 4s; }
+    .orb3 { width: 300px; height: 300px; background: var(--p1); bottom: -80px; left: 45%; animation-delay: 7s; }
+
+    .page-hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,60,172,0.08); border: 1px solid rgba(255,60,172,0.25); border-radius: 50px; padding: 6px 16px; font-size: 13px; color: var(--p1); font-weight: 500; margin-bottom: 28px; animation: fadeUp 0.5s ease both; }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--p1); animation: pulse-dot 2s infinite; }
+    @keyframes pulse-dot { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.5);opacity:0.5} }
+
+    .page-hero h1 { font-size: 64px; font-weight: 800; line-height: 1.05; margin-bottom: 20px; animation: fadeUp 0.5s 0.1s ease both; }
+    .page-hero-sub { font-size: 19px; color: var(--muted); max-width: 580px; margin: 0 auto 40px; line-height: 1.65; animation: fadeUp 0.5s 0.2s ease both; }
+    .page-hero-ctas { display: flex; gap: 14px; justify-content: center; animation: fadeUp 0.5s 0.3s ease both; }
+
+    /* ── Category tabs ──────────────────────────────────────────── */
+    .cat-tabs-wrap { display: flex; justify-content: center; padding: 0 60px 60px; animation: fadeUp 0.5s 0.4s ease both; }
+    .cat-tabs { display: flex; gap: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 50px; padding: 6px; }
+    .cat-tab { padding: 9px 22px; border-radius: 50px; font-size: 13px; font-weight: 500; cursor: pointer; color: var(--muted); border: none; background: transparent; font-family: inherit; transition: all 0.2s; }
+    .cat-tab.active { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .cat-tab:hover:not(.active) { color: var(--text); }
+
+    /* ── Section shared ─────────────────────────────────────────── */
+    .section-label { font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--p1); margin-bottom: 14px; font-family: 'Fira Code', monospace; }
+    .section-title { font-size: 44px; font-weight: 800; line-height: 1.1; margin-bottom: 16px; }
+    .section-sub { font-size: 17px; color: var(--muted); line-height: 1.65; }
+    .feature-ai-tag { display: inline-flex; align-items: center; gap: 5px; margin-top: 14px; font-size: 11px; color: var(--p1); font-family: 'Fira Code', monospace; }
+
+    /* ── Split feature rows ─────────────────────────────────────── */
+    .feature-row { padding: 80px 60px; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+    .feature-row.reverse { direction: rtl; }
+    .feature-row.reverse > * { direction: ltr; }
+    .feature-row-alt { background: var(--surface); }
+
+    .feature-copy { max-width: 480px; }
+    .feature-copy h2 { font-size: 36px; font-weight: 800; line-height: 1.15; margin-bottom: 16px; }
+    .feature-copy p { font-size: 16px; color: var(--muted); line-height: 1.7; margin-bottom: 20px; }
+    .feature-bullets { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+    .feature-bullets li { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--muted); line-height: 1.5; }
+    .bullet-icon { width: 18px; height: 18px; border-radius: 50%; background: rgba(5,240,160,0.15); border: 1px solid rgba(5,240,160,0.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+    .bullet-icon::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--teal); }
+
+    /* ── Feature visual panels ──────────────────────────────────── */
+    .feature-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .panel-topbar { background: var(--surface2); border-bottom: 1px solid var(--border); padding: 11px 18px; display: flex; align-items: center; gap: 7px; }
+    .panel-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .panel-title-bar { font-size: 11px; color: var(--muted); font-family: 'Fira Code', monospace; margin-left: 10px; }
+    .panel-body { padding: 20px; }
+
+    /* Prompt panel */
+    .prompt-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; font-size: 13px; color: var(--muted); line-height: 1.6; font-family: 'Fira Code', monospace; margin-bottom: 14px; }
+    .prompt-box strong { color: var(--text); }
+    .generating-row { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--p1); font-family: 'Fira Code', monospace; margin-bottom: 14px; }
+    .gen-spinner { width: 14px; height: 14px; border: 2px solid rgba(255,60,172,0.2); border-top-color: var(--p1); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+    .gen-output-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .gen-chip { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; font-size: 11px; font-family: 'Fira Code', monospace; color: var(--muted); }
+    .gen-chip.ready { border-color: rgba(5,240,160,0.3); color: var(--teal); background: rgba(5,240,160,0.06); }
+
+    /* Sprint panel */
+    .sprint-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .sprint-col-head { font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); font-family: 'Fira Code', monospace; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .sprint-task { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 11px; color: var(--muted); margin-bottom: 6px; line-height: 1.4; }
+    .sprint-task.highlighted { border-color: rgba(255,60,172,0.3); background: rgba(255,60,172,0.04); color: var(--text); }
+    .sprint-badge { display: inline-block; margin-top: 4px; padding: 1px 6px; border-radius: 3px; font-size: 9px; font-weight: 700; font-family: 'Fira Code', monospace; }
+    .badge-ai { background: rgba(255,60,172,0.15); color: var(--p1); }
+    .badge-high { background: rgba(255,184,48,0.15); color: var(--warn); }
+
+    /* Impact panel */
+    .impact-tree { display: flex; flex-direction: column; gap: 6px; }
+    .impact-root { background: rgba(255,60,172,0.08); border: 1px solid rgba(255,60,172,0.25); border-radius: 8px; padding: 10px 14px; font-size: 13px; font-weight: 600; color: var(--p1); }
+    .impact-children { margin-left: 20px; display: flex; flex-direction: column; gap: 5px; border-left: 1px solid var(--border); padding-left: 16px; margin-top: 4px; }
+    .impact-child { background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 8px 12px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+    .impact-tag { font-size: 10px; padding: 2px 7px; border-radius: 4px; font-family: 'Fira Code', monospace; font-weight: 600; }
+    .tag-affected { background: rgba(255,184,48,0.12); color: var(--warn); }
+    .tag-ok { background: rgba(5,240,160,0.1); color: var(--teal); }
+
+    /* HITL panel */
+    .hitl-list { display: flex; flex-direction: column; gap: 8px; }
+    .hitl-item { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; display: flex; align-items: flex-start; gap: 12px; }
+    .hitl-item.pending { border-color: rgba(255,60,172,0.25); }
+    .hitl-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+    .hitl-icon.pink { background: rgba(255,60,172,0.1); }
+    .hitl-icon.teal { background: rgba(5,240,160,0.1); }
+    .hitl-icon.blue { background: rgba(43,134,197,0.1); }
+    .hitl-body { flex: 1; }
+    .hitl-action { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+    .hitl-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+    .hitl-actions { display: flex; gap: 6px; margin-top: 8px; }
+    .hitl-approve { padding: 3px 10px; border-radius: 5px; background: rgba(5,240,160,0.1); color: var(--teal); border: 1px solid rgba(5,240,160,0.2); font-size: 10px; cursor: pointer; font-family: 'Fira Code', monospace; font-weight: 600; }
+    .hitl-deny { padding: 3px 10px; border-radius: 5px; background: transparent; color: var(--muted); border: 1px solid var(--border); font-size: 10px; cursor: pointer; font-family: 'Fira Code', monospace; }
+
+    /* Standup panel */
+    .standup-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .standup-date { font-size: 10px; color: var(--muted); font-family: 'Fira Code', monospace; margin-bottom: 10px; }
+    .standup-section-head { font-size: 11px; font-weight: 600; color: var(--p1); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+    .standup-item { font-size: 12px; color: var(--muted); padding: 4px 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+    .standup-item:last-child { border-bottom: none; }
+    .standup-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Audit panel */
+    .audit-list { display: flex; flex-direction: column; gap: 0; }
+    .audit-row { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .audit-row:last-child { border-bottom: none; }
+    .audit-time { font-size: 10px; color: var(--muted); font-family: 'Fira Code', monospace; width: 52px; flex-shrink: 0; padding-top: 1px; }
+    .audit-icon { width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
+    .audit-body { flex: 1; }
+    .audit-action { font-size: 12px; font-weight: 600; color: var(--text); }
+    .audit-detail { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .audit-actor { font-size: 10px; font-family: 'Fira Code', monospace; margin-top: 3px; }
+    .actor-ai { color: var(--p1); }
+    .actor-human { color: var(--teal); }
+
+    /* ── Stats strip ────────────────────────────────────────────── */
+    .stats-strip { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 48px 60px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; text-align: center; }
+    .stat-item {}
+    .stat-val { font-size: 48px; font-weight: 800; line-height: 1; margin-bottom: 8px; }
+    .stat-label { font-size: 14px; color: var(--muted); }
+
+    /* ── All features grid ──────────────────────────────────────── */
+    .all-features { padding: 100px 60px; background: var(--bg); }
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-top: 56px; }
+    .feature-card { background: var(--surface); padding: 30px; transition: background 0.2s; cursor: default; }
+    .feature-card:hover { background: var(--surface2); }
+    .feature-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 18px; }
+    .feature-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+    .feature-card p { font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+    /* ── Integrations ───────────────────────────────────────────── */
+    .integrations { padding: 100px 60px; background: var(--surface); }
+    .integrations-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 56px; }
+    .integration-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; padding: 28px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; transition: all 0.2s; cursor: default; }
+    .integration-card:hover { border-color: var(--p2); transform: translateY(-3px); }
+    .integration-logo { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    .integration-name { font-size: 14px; font-weight: 600; }
+    .integration-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .integration-status { font-size: 10px; font-family: 'Fira Code', monospace; font-weight: 600; padding: 3px 10px; border-radius: 50px; }
+    .status-live { background: rgba(5,240,160,0.1); color: var(--teal); border: 1px solid rgba(5,240,160,0.2); }
+    .status-soon { background: rgba(255,184,48,0.1); color: var(--warn); border: 1px solid rgba(255,184,48,0.2); }
+
+    /* ── Automation controls ────────────────────────────────────── */
+    .automation { padding: 100px 60px; background: var(--bg); }
+    .automation-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+    .controls-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .controls-list { padding: 8px; }
+    .control-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 10px; transition: background 0.15s; }
+    .control-row:hover { background: var(--surface2); }
+    .control-label { display: flex; align-items: center; gap: 10px; }
+    .control-icon { font-size: 16px; }
+    .control-name { font-size: 13px; font-weight: 500; }
+    .control-desc { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .control-toggle { display: flex; gap: 4px; }
+    .toggle-opt { padding: 4px 10px; border-radius: 6px; font-size: 10px; font-weight: 600; font-family: 'Fira Code', monospace; border: 1px solid transparent; cursor: pointer; color: var(--muted); background: transparent; }
+    .toggle-opt.selected-auto { background: rgba(5,240,160,0.1); color: var(--teal); border-color: rgba(5,240,160,0.2); }
+    .toggle-opt.selected-notify { background: rgba(255,184,48,0.1); color: var(--warn); border-color: rgba(255,184,48,0.2); }
+    .toggle-opt.selected-confirm { background: rgba(255,60,172,0.1); color: var(--p1); border-color: rgba(255,60,172,0.2); }
+
+    /* ── CTA section ────────────────────────────────────────────── */
+    .cta-section { background: var(--surface); text-align: center; padding: 100px 60px; }
+    .cta-box { background: var(--bg); border: 1px solid var(--border); border-radius: 24px; padding: 80px 60px; max-width: 700px; margin: 0 auto; position: relative; overflow: hidden; }
+    .cta-box::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,60,172,0.05), rgba(43,134,197,0.05)); pointer-events: none; }
+    .cta-box h2 { font-size: 44px; font-weight: 800; margin-bottom: 18px; line-height: 1.1; }
+    .cta-box p { font-size: 17px; color: var(--muted); margin-bottom: 36px; line-height: 1.6; }
+    .cta-btns { display: flex; gap: 14px; justify-content: center; }
+
+    /* ── Footer ─────────────────────────────────────────────────── */
+    footer { background: var(--surface2); border-top: 1px solid var(--border); padding: 40px 60px; display: flex; align-items: center; justify-content: space-between; }
+    .footer-logo { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { color: var(--muted); font-size: 13px; text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--text); }
+    .footer-copy { color: var(--muted); font-size: 13px; }
+
+    /* ── Toast ──────────────────────────────────────────────────── */
+    .toast { position: fixed; top: 24px; right: 24px; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 14px 20px; font-size: 14px; z-index: 999; transform: translateX(120%); transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1); max-width: 280px; }
+    .toast.show { transform: translateX(0); }
+  </style>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"><span id="toast-msg"></span></div>
+
+  <!-- ── Nav ──────────────────────────────────────────────────── -->
+  <nav>
+    <a class="nav-logo" href="/">
+      <span class="spark">✦</span>
+      <span class="grad-text">FlowMind AI</span>
+    </a>
+    <div class="nav-links">
+      <a href="/features" class="active">Features</a>
+      <a href="/#how-s">How it works</a>
+      <a href="/#pricing-s">Pricing</a>
+      <a href="/#auth-s">Login</a>
+    </div>
+    <div class="nav-actions">
+      <a class="nav-signin" href="/#auth-s">Sign in</a>
+      <button class="grad-btn" onclick="showToast('✦ Redirecting to sign up...')"><span>Start free →</span></button>
+    </div>
+  </nav>
+
+  <!-- ── Page Hero ────────────────────────────────────────────── -->
+  <section class="page-hero">
+    <div class="page-hero-bg">
+      <div class="orb orb1"></div>
+      <div class="orb orb2"></div>
+      <div class="orb orb3"></div>
+    </div>
+    <div class="page-hero-badge"><span class="badge-dot"></span> 9 powerful modules, one unified workspace</div>
+    <h1>Built for the speed<br /><span class="grad-text">your team demands</span></h1>
+    <p class="page-hero-sub">Every feature in FlowMind is designed to remove PM overhead without removing human judgment. AI does the work. You make the calls.</p>
+    <div class="page-hero-ctas">
+      <button class="grad-btn" onclick="showToast('✦ Starting your free trial...')"><span>Start free — no card needed</span></button>
+      <button class="ghost-btn" onclick="showToast('📅 Demo booking coming soon!')">Book a demo</button>
+    </div>
+  </section>
+
+  <!-- ── Category tabs ────────────────────────────────────────── -->
+  <div class="cat-tabs-wrap">
+    <div class="cat-tabs">
+      <button class="cat-tab active" onclick="filterCat('all', this)">All features</button>
+      <button class="cat-tab" onclick="filterCat('ai', this)">AI-powered</button>
+      <button class="cat-tab" onclick="filterCat('planning', this)">Planning</button>
+      <button class="cat-tab" onclick="filterCat('reporting', this)">Reporting</button>
+      <button class="cat-tab" onclick="filterCat('control', this)">Control</button>
+    </div>
+  </div>
+
+  <!-- ── Stats strip ──────────────────────────────────────────── -->
+  <div class="stats-strip scroll-section">
+    <div class="stat-item">
+      <div class="stat-val grad-text">60s</div>
+      <div class="stat-label">Prompt to full project structure</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-val grad-text">200+</div>
+      <div class="stat-label">Engineering teams onboarded</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-val grad-text">73%</div>
+      <div class="stat-label">Reduction in PM overhead reported</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-val grad-text">9</div>
+      <div class="stat-label">Integrated AI modules</div>
+    </div>
+  </div>
+
+  <!-- ── Feature 1: Prompt to Project ────────────────────────── -->
+  <div class="feature-row scroll-section" data-cat="ai planning">
+    <div class="feature-copy">
+      <div class="section-label">01 — Prompt to Project</div>
+      <h2 class="section-title">One paragraph.<br /><span class="grad-text">A full project.</span></h2>
+      <p>Write a plain-English description of what you're building. FlowMind's AI decomposes it into goals, features, epics, and tasks — with effort estimates and dependencies already resolved.</p>
+      <ul class="feature-bullets">
+        <li><span class="bullet-icon"></span>Generates product goals and success metrics automatically</li>
+        <li><span class="bullet-icon"></span>Breaks features into epics, stories, and executable tasks</li>
+        <li><span class="bullet-icon"></span>Resolves task dependencies and flags blockers upfront</li>
+        <li><span class="bullet-icon"></span>Populates your first 3 sprints within 60 seconds</li>
+      </ul>
+      <div class="feature-ai-tag"><span class="spark" style="font-size:12px">✦</span> AI-powered — Claude-backed reasoning</div>
+    </div>
+    <div class="feature-panel">
+      <div class="panel-topbar">
+        <div class="panel-dot" style="background:#ff5f57"></div>
+        <div class="panel-dot" style="background:#febc2e"></div>
+        <div class="panel-dot" style="background:#28c840"></div>
+        <span class="panel-title-bar">flowmind.ai — new project</span>
+      </div>
+      <div class="panel-body">
+        <div class="prompt-box">
+          <strong>Prompt:</strong> "Build a B2B SaaS platform for freelancers to invoice clients, track time, and manage contracts. Target: 2 engineers, ship MVP in 8 weeks."
+        </div>
+        <div class="generating-row">
+          <div class="gen-spinner"></div>
+          Generating project structure...
+        </div>
+        <div class="gen-output-row">
+          <div class="gen-chip ready">✓ 4 goals</div>
+          <div class="gen-chip ready">✓ 12 features</div>
+          <div class="gen-chip ready">✓ 47 tasks</div>
+          <div class="gen-chip ready">✓ 3 sprints</div>
+          <div class="gen-chip ready">✓ dependencies mapped</div>
+          <div class="gen-chip">→ effort estimates</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Feature 2: Auto Sprint Planning ──────────────────────── -->
+  <div class="feature-row reverse feature-row-alt scroll-section" data-cat="ai planning">
+    <div class="feature-copy">
+      <div class="section-label">02 — Auto Sprint Planning</div>
+      <h2 class="section-title">Sprints that adapt<br /><span class="grad-text">as you ship</span></h2>
+      <p>Forget manually re-shuffling the backlog every time scope shifts. FlowMind continuously monitors capacity, priorities, and dependencies — replanning sprints in real time so your team always knows what to build next.</p>
+      <ul class="feature-bullets">
+        <li><span class="bullet-icon"></span>Capacity-aware scheduling based on team size and velocity</li>
+        <li><span class="bullet-icon"></span>Auto-reprioritization when blockers or new requirements appear</li>
+        <li><span class="bullet-icon"></span>Slack notifications when a sprint needs human review</li>
+        <li><span class="bullet-icon"></span>Sprint health score updated continuously, not just at retro</li>
+      </ul>
+      <div class="feature-ai-tag"><span class="spark" style="font-size:12px">✦</span> AI-powered</div>
+    </div>
+    <div class="feature-panel">
+      <div class="panel-topbar">
+        <div class="panel-dot" style="background:#ff5f57"></div>
+        <div class="panel-dot" style="background:#febc2e"></div>
+        <div class="panel-dot" style="background:#28c840"></div>
+        <span class="panel-title-bar">Sprint 5 — 14 tasks · 2 engineers · 10 days</span>
+      </div>
+      <div class="panel-body">
+        <div class="sprint-cols">
+          <div>
+            <div class="sprint-col-head">To Do</div>
+            <div class="sprint-task highlighted">OAuth login flow<div><span class="sprint-badge badge-ai">AI: MOVED UP</span></div></div>
+            <div class="sprint-task">Rate limit middleware</div>
+          </div>
+          <div>
+            <div class="sprint-col-head">In Progress</div>
+            <div class="sprint-task highlighted">JWT refresh tokens<div><span class="sprint-badge badge-high">HIGH</span></div></div>
+            <div class="sprint-task">API error handling</div>
+          </div>
+          <div>
+            <div class="sprint-col-head">Done</div>
+            <div class="sprint-task" style="opacity:0.5">User schema v2</div>
+            <div class="sprint-task" style="opacity:0.5">DB migrations</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Feature 3: Change Impact Analysis ────────────────────── -->
+  <div class="feature-row scroll-section" data-cat="ai planning">
+    <div class="feature-copy">
+      <div class="section-label">03 — Change Impact Analysis</div>
+      <h2 class="section-title">See downstream effects<br /><span class="grad-text">before you commit</span></h2>
+      <p>Edit any requirement, feature, or deadline and instantly see exactly which tasks, sprints, and team members are affected. Make informed decisions — not guesses.</p>
+      <ul class="feature-bullets">
+        <li><span class="bullet-icon"></span>Dependency graph traces ripple effects across all sprints</li>
+        <li><span class="bullet-icon"></span>Deadline risk score shown before any change is saved</li>
+        <li><span class="bullet-icon"></span>Proposed mitigation options generated automatically</li>
+        <li><span class="bullet-icon"></span>One-click rollback to any previous state</li>
+      </ul>
+      <div class="feature-ai-tag"><span class="spark" style="font-size:12px">✦</span> AI-powered</div>
+    </div>
+    <div class="feature-panel">
+      <div class="panel-topbar">
+        <div class="panel-dot" style="background:#ff5f57"></div>
+        <div class="panel-dot" style="background:#febc2e"></div>
+        <div class="panel-dot" style="background:#28c840"></div>
+        <span class="panel-title-bar">Impact analysis — "Add contract e-sign"</span>
+      </div>
+      <div class="panel-body">
+        <div class="impact-tree">
+          <div class="impact-root">✦ Requirement added: Contract e-sign</div>
+          <div class="impact-children">
+            <div class="impact-child">Sprint 4 deadline <span class="impact-tag tag-affected">+5 days</span></div>
+            <div class="impact-child">PDF generation task <span class="impact-tag tag-affected">BLOCKED</span></div>
+            <div class="impact-child">DocuSign API integration <span class="impact-tag tag-affected">NEW TASK</span></div>
+            <div class="impact-child">Contract list view <span class="impact-tag tag-ok">unaffected</span></div>
+            <div class="impact-child">Payment flow <span class="impact-tag tag-ok">unaffected</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Feature 4: Human-in-the-Loop ─────────────────────────── -->
+  <div class="feature-row reverse feature-row-alt scroll-section" data-cat="ai control">
+    <div class="feature-copy">
+      <div class="section-label">04 — Human-in-the-Loop</div>
+      <h2 class="section-title">AI that asks<br /><span class="grad-text">before it acts</span></h2>
+      <p>Full AI autonomy isn't always the goal. FlowMind lets you configure exactly which actions run automatically, which send a notification, and which pause for your explicit approval — with full reasoning shown every time.</p>
+      <ul class="feature-bullets">
+        <li><span class="bullet-icon"></span>Per-module approval settings: Auto / Notify / Confirm</li>
+        <li><span class="bullet-icon"></span>AI shows its reasoning before any high-impact action</li>
+        <li><span class="bullet-icon"></span>Approve, deny, or edit proposals from Slack or the dashboard</li>
+        <li><span class="bullet-icon"></span>Full history of every decision and who made it</li>
+      </ul>
+    </div>
+    <div class="feature-panel">
+      <div class="panel-topbar">
+        <div class="panel-dot" style="background:#ff5f57"></div>
+        <div class="panel-dot" style="background:#febc2e"></div>
+        <div class="panel-dot" style="background:#28c840"></div>
+        <span class="panel-title-bar">AI Action Queue — 3 pending</span>
+      </div>
+      <div class="panel-body">
+        <div class="hitl-list">
+          <div class="hitl-item pending">
+            <div class="hitl-icon pink">⚡</div>
+            <div class="hitl-body">
+              <div class="hitl-action">Reprioritize Sprint 5</div>
+              <div class="hitl-desc">Move auth tasks to top — 2 blockers detected downstream</div>
+              <div class="hitl-actions">
+                <button class="hitl-approve">Approve</button>
+                <button class="hitl-deny">Deny</button>
+              </div>
+            </div>
+          </div>
+          <div class="hitl-item pending">
+            <div class="hitl-icon teal">📋</div>
+            <div class="hitl-body">
+              <div class="hitl-action">Create task: API rate limiting</div>
+              <div class="hitl-desc">Detected missing coverage in backlog based on current scope</div>
+              <div class="hitl-actions">
+                <button class="hitl-approve">Approve</button>
+                <button class="hitl-deny">Deny</button>
+              </div>
+            </div>
+          </div>
+          <div class="hitl-item pending">
+            <div class="hitl-icon blue">📅</div>
+            <div class="hitl-body">
+              <div class="hitl-action">Extend Sprint 5 by 3 days</div>
+              <div class="hitl-desc">Current velocity projects 3-day overrun at 85% confidence</div>
+              <div class="hitl-actions">
+                <button class="hitl-approve">Approve</button>
+                <button class="hitl-deny">Deny</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Feature 5: Auto Standups ──────────────────────────────── -->
+  <div class="feature-row scroll-section" data-cat="ai reporting">
+    <div class="feature-copy">
+      <div class="section-label">05 — Auto Standups</div>
+      <h2 class="section-title">Reports your team<br /><span class="grad-text">actually reads</span></h2>
+      <p>Every morning, FlowMind generates a concise, context-aware standup report based on actual task activity — not what people remember to say. Delivered to Slack before your team's day begins.</p>
+      <ul class="feature-bullets">
+        <li><span class="bullet-icon"></span>Generated from real task progress, not manual updates</li>
+        <li><span class="bullet-icon"></span>Highlights blockers, risks, and wins automatically</li>
+        <li><span class="bullet-icon"></span>Delivered to Slack, email, or in-app</li>
+        <li><span class="bullet-icon"></span>Weekly and sprint-end summaries included</li>
+      </ul>
+      <div class="feature-ai-tag"><span class="spark" style="font-size:12px">✦</span> AI-powered</div>
+    </div>
+    <div class="feature-panel">
+      <div class="panel-topbar">
+        <div class="panel-dot" style="background:#ff5f57"></div>
+        <div class="panel-dot" style="background:#febc2e"></div>
+        <div class="panel-dot" style="background:#28c840"></div>
+        <span class="panel-title-bar">Daily standup — Mon Apr 14, 2026</span>
+      </div>
+      <div class="panel-body">
+        <div class="standup-card">
+          <div class="standup-date">✦ Generated at 08:00 · acme-app · Sprint 5 day 6/10</div>
+          <div class="standup-section-head">
+            <span style="color:var(--teal)">▲</span> Shipped yesterday
+          </div>
+          <div class="standup-item"><div class="standup-dot" style="background:var(--teal)"></div>JWT refresh token endpoint — Sarah</div>
+          <div class="standup-item"><div class="standup-dot" style="background:var(--teal)"></div>DB migration scripts v3 — Ravi</div>
+          <div class="standup-section-head" style="margin-top:12px">
+            <span style="color:var(--warn)">⚠</span> Blockers
+          </div>
+          <div class="standup-item"><div class="standup-dot" style="background:var(--warn)"></div>PDF generation blocked on DocuSign creds</div>
+          <div class="standup-section-head" style="margin-top:12px">
+            <span style="color:var(--p3)">→</span> Today's focus
+          </div>
+          <div class="standup-item"><div class="standup-dot" style="background:var(--p3)"></div>OAuth login flow · Rate limit middleware</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Feature 6: Full Audit Log ────────────────────────────── -->
+  <div class="feature-row reverse feature-row-alt scroll-section" data-cat="control reporting">
+    <div class="feature-copy">
+      <div class="section-label">06 — Full Audit Log</div>
+      <h2 class="section-title">Every action.<br /><span class="grad-text">Every reason. Forever.</span></h2>
+      <p>Every change — whether made by AI or a human — is logged with full context: what changed, why, who triggered it, and what the state was before. View diffs, compare versions, and revert anything with one click.</p>
+      <ul class="feature-bullets">
+        <li><span class="bullet-icon"></span>Immutable log of all AI and human actions</li>
+        <li><span class="bullet-icon"></span>Full reasoning attached to every AI decision</li>
+        <li><span class="bullet-icon"></span>One-click revert to any prior project state</li>
+        <li><span class="bullet-icon"></span>Exportable for compliance and retrospectives</li>
+      </ul>
+    </div>
+    <div class="feature-panel">
+      <div class="panel-topbar">
+        <div class="panel-dot" style="background:#ff5f57"></div>
+        <div class="panel-dot" style="background:#febc2e"></div>
+        <div class="panel-dot" style="background:#28c840"></div>
+        <span class="panel-title-bar">Audit log — last 24h</span>
+      </div>
+      <div class="panel-body">
+        <div class="audit-list">
+          <div class="audit-row">
+            <div class="audit-time">09:14</div>
+            <div class="audit-icon" style="background:rgba(255,60,172,0.1)">✦</div>
+            <div class="audit-body">
+              <div class="audit-action">Reprioritized Sprint 5</div>
+              <div class="audit-detail">Moved 3 auth tasks above frontend tasks</div>
+              <div class="audit-actor actor-ai">AI · auto-approved</div>
+            </div>
+          </div>
+          <div class="audit-row">
+            <div class="audit-time">10:02</div>
+            <div class="audit-icon" style="background:rgba(5,240,160,0.1)">👤</div>
+            <div class="audit-body">
+              <div class="audit-action">Added requirement: e-sign</div>
+              <div class="audit-detail">Contract e-signature via DocuSign</div>
+              <div class="audit-actor actor-human">Sarah Kim · manual</div>
+            </div>
+          </div>
+          <div class="audit-row">
+            <div class="audit-time">10:03</div>
+            <div class="audit-icon" style="background:rgba(255,60,172,0.1)">✦</div>
+            <div class="audit-body">
+              <div class="audit-action">Impact analysis run</div>
+              <div class="audit-detail">5 tasks affected, Sprint 4 +5 days</div>
+              <div class="audit-actor actor-ai">AI · triggered by change</div>
+            </div>
+          </div>
+          <div class="audit-row">
+            <div class="audit-time">14:30</div>
+            <div class="audit-icon" style="background:rgba(43,134,197,0.1)">📋</div>
+            <div class="audit-body">
+              <div class="audit-action">Task created: API rate limiting</div>
+              <div class="audit-detail">Added to Sprint 6 backlog</div>
+              <div class="audit-actor actor-ai">AI · approved by Ravi</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── All features grid ─────────────────────────────────────── -->
+  <section class="all-features scroll-section">
+    <div class="section-label">Everything included</div>
+    <div class="section-title">The full feature set</div>
+    <p class="section-sub">Every module ships with your subscription. No add-ons, no hidden tiers.</p>
+    <div class="features-grid">
+      <div class="feature-card" data-cat="ai planning">
+        <div class="feature-icon" style="background:rgba(255,60,172,0.12)">⚡</div>
+        <h3>Prompt to Project</h3>
+        <p>Full project structure from a single paragraph. Goals, features, tasks, and sprints in under 60 seconds.</p>
+        <div class="feature-ai-tag"><span class="spark" style="font-size:11px">✦</span> AI-powered</div>
+      </div>
+      <div class="feature-card" data-cat="ai planning">
+        <div class="feature-icon" style="background:rgba(5,240,160,0.1)">🔄</div>
+        <h3>Auto Sprint Planning</h3>
+        <p>Capacity-aware sprint generation that adapts in real time when scope, priorities, or team changes.</p>
+        <div class="feature-ai-tag"><span class="spark" style="font-size:11px">✦</span> AI-powered</div>
+      </div>
+      <div class="feature-card" data-cat="planning">
+        <div class="feature-icon" style="background:rgba(43,134,197,0.12)">📥</div>
+        <h3>Smart Import</h3>
+        <p>Import PRDs, PDFs, GitHub issues, CSV files, or Notion docs. AI extracts features and tasks automatically.</p>
+      </div>
+      <div class="feature-card" data-cat="ai planning">
+        <div class="feature-icon" style="background:rgba(120,75,160,0.15)">🔍</div>
+        <h3>Change Impact Analysis</h3>
+        <p>Edit requirements and see exactly which tasks and deadlines are affected before you commit.</p>
+        <div class="feature-ai-tag"><span class="spark" style="font-size:11px">✦</span> AI-powered</div>
+      </div>
+      <div class="feature-card" data-cat="ai control">
+        <div class="feature-icon" style="background:rgba(255,184,48,0.1)">🧠</div>
+        <h3>Human-in-the-Loop</h3>
+        <p>Configure which AI actions need approval. High-impact decisions always pause for confirmation with full reasoning.</p>
+      </div>
+      <div class="feature-card" data-cat="ai reporting">
+        <div class="feature-icon" style="background:rgba(255,60,172,0.1)">📋</div>
+        <h3>Auto Standups</h3>
+        <p>Context-aware daily reports generated from real task activity. Delivered to Slack before 9am.</p>
+        <div class="feature-ai-tag"><span class="spark" style="font-size:11px">✦</span> AI-powered</div>
+      </div>
+      <div class="feature-card" data-cat="control reporting">
+        <div class="feature-icon" style="background:rgba(5,240,160,0.1)">🗂️</div>
+        <h3>Full Audit Log</h3>
+        <p>Immutable log of every action — AI or human — with reasoning, timestamps, and one-click revert.</p>
+      </div>
+      <div class="feature-card" data-cat="ai reporting">
+        <div class="feature-icon" style="background:rgba(43,134,197,0.12)">💬</div>
+        <h3>Developer Q&amp;A</h3>
+        <p>Developers ask questions in plain English and get answers grounded in full project history and context.</p>
+        <div class="feature-ai-tag"><span class="spark" style="font-size:11px">✦</span> AI-powered</div>
+      </div>
+      <div class="feature-card" data-cat="control">
+        <div class="feature-icon" style="background:rgba(120,75,160,0.15)">🎛️</div>
+        <h3>Automation Controls</h3>
+        <p>Granular toggles per module. Set any action to Auto, Notify, or Confirm — at any time.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Automation Controls detail ───────────────────────────── -->
+  <section class="automation scroll-section">
+    <div class="automation-inner">
+      <div class="feature-copy">
+        <div class="section-label">Automation Controls</div>
+        <h2 class="section-title">Your team.<br /><span class="grad-text">Your trust level.</span></h2>
+        <p class="section-sub" style="max-width:420px">Not every team is ready for full AI autonomy on day one. FlowMind's per-module controls let you start conservative and expand automation as your confidence grows.</p>
+        <ul class="feature-bullets" style="margin-top:24px">
+          <li><span class="bullet-icon"></span><strong style="color:var(--teal)">Auto</strong> — AI acts immediately, logs everything</li>
+          <li><span class="bullet-icon"></span><strong style="color:var(--warn)">Notify</strong> — AI acts and sends a Slack alert</li>
+          <li><span class="bullet-icon"></span><strong style="color:var(--p1)">Confirm</strong> — AI proposes, you approve before action</li>
+        </ul>
+      </div>
+      <div class="controls-panel">
+        <div class="panel-topbar">
+          <div class="panel-dot" style="background:#ff5f57"></div>
+          <div class="panel-dot" style="background:#febc2e"></div>
+          <div class="panel-dot" style="background:#28c840"></div>
+          <span class="panel-title-bar">Automation settings — acme-app</span>
+        </div>
+        <div class="controls-list">
+          <div class="control-row">
+            <div class="control-label">
+              <span class="control-icon">🔄</span>
+              <div>
+                <div class="control-name">Sprint replanning</div>
+                <div class="control-desc">Triggered when scope or capacity changes</div>
+              </div>
+            </div>
+            <div class="control-toggle">
+              <button class="toggle-opt selected-auto">Auto</button>
+              <button class="toggle-opt">Notify</button>
+              <button class="toggle-opt">Confirm</button>
+            </div>
+          </div>
+          <div class="control-row">
+            <div class="control-label">
+              <span class="control-icon">📋</span>
+              <div>
+                <div class="control-name">Task creation</div>
+                <div class="control-desc">New tasks detected from requirements</div>
+              </div>
+            </div>
+            <div class="control-toggle">
+              <button class="toggle-opt">Auto</button>
+              <button class="toggle-opt selected-notify">Notify</button>
+              <button class="toggle-opt">Confirm</button>
+            </div>
+          </div>
+          <div class="control-row">
+            <div class="control-label">
+              <span class="control-icon">⚡</span>
+              <div>
+                <div class="control-name">Reprioritization</div>
+                <div class="control-desc">Priority changes across sprints</div>
+              </div>
+            </div>
+            <div class="control-toggle">
+              <button class="toggle-opt">Auto</button>
+              <button class="toggle-opt">Notify</button>
+              <button class="toggle-opt selected-confirm">Confirm</button>
+            </div>
+          </div>
+          <div class="control-row">
+            <div class="control-label">
+              <span class="control-icon">📅</span>
+              <div>
+                <div class="control-name">Deadline extensions</div>
+                <div class="control-desc">Sprint or milestone date changes</div>
+              </div>
+            </div>
+            <div class="control-toggle">
+              <button class="toggle-opt">Auto</button>
+              <button class="toggle-opt">Notify</button>
+              <button class="toggle-opt selected-confirm">Confirm</button>
+            </div>
+          </div>
+          <div class="control-row">
+            <div class="control-label">
+              <span class="control-icon">📊</span>
+              <div>
+                <div class="control-name">Standup reports</div>
+                <div class="control-desc">Daily generated and sent to Slack</div>
+              </div>
+            </div>
+            <div class="control-toggle">
+              <button class="toggle-opt selected-auto">Auto</button>
+              <button class="toggle-opt">Notify</button>
+              <button class="toggle-opt">Confirm</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Integrations ──────────────────────────────────────────── -->
+  <section class="integrations scroll-section">
+    <div class="section-label">Integrations</div>
+    <div class="section-title">Plugs into your<br /><span class="grad-text">existing stack</span></div>
+    <p class="section-sub">FlowMind connects to the tools your team already uses. No migration required.</p>
+    <div class="integrations-grid">
+      <div class="integration-card">
+        <div class="integration-logo" style="background:rgba(255,255,255,0.05)">💬</div>
+        <div class="integration-name">Slack</div>
+        <div class="integration-desc">Standup reports, AI action notifications, and approvals without leaving Slack</div>
+        <span class="integration-status status-live">Live</span>
+      </div>
+      <div class="integration-card">
+        <div class="integration-logo" style="background:rgba(255,255,255,0.05)">🐙</div>
+        <div class="integration-name">GitHub</div>
+        <div class="integration-desc">Sync PRs and commits to tasks. Auto-update sprint progress from merged code</div>
+        <span class="integration-status status-live">Live</span>
+      </div>
+      <div class="integration-card">
+        <div class="integration-logo" style="background:rgba(255,255,255,0.05)">📋</div>
+        <div class="integration-name">Jira</div>
+        <div class="integration-desc">Two-way sync with existing Jira boards. Keep your workflow, add AI on top</div>
+        <span class="integration-status status-live">Live</span>
+      </div>
+      <div class="integration-card">
+        <div class="integration-logo" style="background:rgba(255,255,255,0.05)">📝</div>
+        <div class="integration-name">Notion</div>
+        <div class="integration-desc">Import PRDs and specs directly from Notion. AI extracts tasks automatically</div>
+        <span class="integration-status status-live">Live</span>
+      </div>
+      <div class="integration-card">
+        <div class="integration-logo" style="background:rgba(255,255,255,0.05)">📁</div>
+        <div class="integration-name">Google Drive</div>
+        <div class="integration-desc">Pull requirements from Docs and Sheets. Keep source of truth in Drive</div>
+        <span class="integration-status status-soon">Soon</span>
+      </div>
+      <div class="integration-card">
+        <div class="integration-logo" style="background:rgba(255,255,255,0.05)">🔷</div>
+        <div class="integration-name">Linear</div>
+        <div class="integration-desc">Sync issues and cycles with Linear. Full project intelligence over your Linear workspace</div>
+        <span class="integration-status status-soon">Soon</span>
+      </div>
+      <div class="integration-card">
+        <div class="integration-logo" style="background:rgba(255,255,255,0.05)">✉️</div>
+        <div class="integration-name">Email</div>
+        <div class="integration-desc">Daily standup digests and sprint reports delivered to your inbox</div>
+        <span class="integration-status status-live">Live</span>
+      </div>
+      <div class="integration-card">
+        <div class="integration-logo" style="background:rgba(255,255,255,0.05)">🔗</div>
+        <div class="integration-name">REST API</div>
+        <div class="integration-desc">Full API access to build custom integrations, webhooks, and internal tooling</div>
+        <span class="integration-status status-live">Live</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA ──────────────────────────────────────────────────── -->
+  <section class="cta-section scroll-section">
+    <div class="cta-box">
+      <h2>See it work on<br /><span class="grad-text">your real project</span></h2>
+      <p>Paste your PRD or describe your product. FlowMind structures your entire project in under 60 seconds — no setup, no migration, no card required.</p>
+      <div class="cta-btns">
+        <button class="grad-btn" onclick="showToast('✦ Starting your free trial...')"><span>Start free — no card needed</span></button>
+        <button class="ghost-btn" onclick="showToast('📅 Demo booking coming soon!')">Book a demo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Footer ───────────────────────────────────────────────── -->
+  <footer>
+    <div class="footer-logo"><span class="spark" style="font-size:16px">✦</span><span class="grad-text">FlowMind AI</span></div>
+    <div class="footer-links">
+      <a href="/features">Features</a>
+      <a href="/#pricing-s">Pricing</a>
+      <a>Docs</a>
+      <a>Blog</a>
+      <a>Privacy</a>
+    </div>
+    <div class="footer-copy">© 2026 FlowMind AI. All rights reserved.</div>
+  </footer>
+
+  <script>
+    // Toast
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.scroll-section').forEach(s => observer.observe(s));
+
+    // Category filter tabs
+    function filterCat(cat, btn) {
+      document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+
+      const targets = document.querySelectorAll('[data-cat]');
+      targets.forEach(el => {
+        if (cat === 'all') {
+          el.style.display = '';
+        } else {
+          const cats = el.getAttribute('data-cat') || '';
+          el.style.display = cats.includes(cat) ? '' : 'none';
+        }
+      });
+
+      // Re-run border-radius fix on features-grid after filter
+      document.querySelectorAll('.features-grid').forEach(grid => {
+        const visible = [...grid.querySelectorAll('.feature-card')].filter(c => c.style.display !== 'none');
+        visible.forEach(c => c.style.opacity = '1');
+      });
+    }
+
+    // HITL approve/deny buttons (demo interaction)
+    document.querySelectorAll('.hitl-approve').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('.hitl-item');
+        item.style.opacity = '0.4';
+        item.style.pointerEvents = 'none';
+        showToast('✦ Action approved');
+      });
+    });
+    document.querySelectorAll('.hitl-deny').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('.hitl-item');
+        item.style.opacity = '0.4';
+        item.style.pointerEvents = 'none';
+        showToast('Action denied — logged to audit trail');
+      });
+    });
+  </script>
+</Layout>
